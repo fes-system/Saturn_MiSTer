@@ -25,7 +25,9 @@ files.qip lists the five memory images for provenance review.
 2. Check both memory interfaces. The single-module path routes RAMH loads
    and stores to rtl/ddram.sv at byte base 0x30000000. Verify RAMH readback,
    byte masks and wait states on a kit before testing BIOS execution.
-3. Start with a user-supplied regional BIOS and pad input. Disc commands use
+3. Start with a user-supplied regional BIOS and pad input. The BIOS-only
+   development profile admits a 512 KiB .bin through the first BIN entry
+   (slot 2). A disc needs a separate runtime transport. Disc commands use
    EXT_BUS 0x34 and 0x35 (rtl/hps_ext.v), sector downloads use ioctl index
    bits 5:2 equal to 2, and backup storage uses virtual disk 0. Test disc
    audio and a save across restart with Sega Rally.
@@ -41,9 +43,38 @@ a region change. No upstream divider implementation is used. This is an
 independent implementation in the port worktree, without personnel separation.
 The test in fes/test_rate.cpp counts ticks, stalls and rate changes.
 
+## SH-2 firmware probe
+
+The simulation-only CPU is an exact copy of the nine GPL-3.0-or-later
+synthesis modules in fes/sh2 at fes-system/MegaCD_MiSTer commit
+d59b20d05de5e7b83ef631c4561aa859c8051b68 (tree
+afb242c96882a2f32f4f2d0dcdc81f7dc2c75c9c). FES supplies the boot target and
+probe under the same licence. The board project still uses the upstream
+SH instances. The probe has one primary CPU and stops at the first access
+outside its ROM. It models neither the secondary CPU nor any response
+from the Saturn motherboard. It compares each executed opcode to a private
+512 KiB BIOS, checks both reset vectors in big-endian bus order, and inserts
+stalls. The expected boundary was observed on eight BIOS files. This is a
+regression point, not confirmation of the correct peripheral sequence.
+
+Run the following inside a Verilator lease from the port root. Set OBJ to
+a fresh, owned build directory and BIOS to the local path of the BIOS.
+
+```sh
+verilator --cc --exe --build -j 3 -Wno-PINMISSING --top-module fes_saturn_boot_probe \
+  --Mdir "$OBJ" fes/sh2/*.sv fes/boot_rom_bridge.sv fes/boot_probe.sv "$PWD/fes/test_boot.cpp"
+"$OBJ/Vfes_saturn_boot_probe" "$BIOS"
+```
+
+## Sound CPU provenance
+
+The FX68K source notice, rtl/FX68K/fx68k.txt, identifies the author, core
+and GPL terms. The three SystemVerilog entries use the same evidence as
+the Mega-CD port. The two memory images still need separate evidence.
+
 ## Publication
 
 The initial scan found 80 missing licence declarations and five unlisted
-memory images. The single-module project now lists 88 inputs. 83 still need
+memory images. The single-module project now lists 88 inputs. 80 still need
 licence evidence, including the five images. Track provenance in
 fes/licenses.json and rerun the gate before publication.

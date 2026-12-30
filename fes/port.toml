@@ -16,7 +16,8 @@ interfaces = [{ id = "fes.mister-shell", major = 1, minor = 0 }]
 # A core used with a keyboard also lists { id = "fes.keyboard.hid", major = 1, minor = 0 }.
 
 [media_profile]
-extensions = [".cue", ".chd"]
+# FES BIOS bring-up: the first BIN entry sends the user image to slot 2.
+extensions = [".bin"]
 requires_media = true
 supports_saves = false
 
@@ -25,3 +26,18 @@ family_label = "Sega Saturn"
 
 [licence]
 # default = "GPL-3.0-or-later"  # only if upstream has a root licence file
+
+[[licence.overrides]]
+path = "rtl/FX68K/fx68k.sv"
+license = "GPL-3.0-or-later"
+reason = "Jorge Cwik identifies this FX68K core in rtl/FX68K/fx68k.txt and grants GPL v3 or later in its Copyright section. Covers the SystemVerilog component only."
+
+[[licence.overrides]]
+path = "rtl/FX68K/fx68kAlu.sv"
+license = "GPL-3.0-or-later"
+reason = "Jorge Cwik identifies this FX68K core in rtl/FX68K/fx68k.txt and grants GPL v3 or later in its Copyright section. Covers the SystemVerilog component only."
+
+[[licence.overrides]]
+path = "rtl/FX68K/uaddrPla.sv"
+license = "GPL-3.0-or-later"
+reason = "Jorge Cwik identifies this FX68K core in rtl/FX68K/fx68k.txt and grants GPL v3 or later in its Copyright section. Covers the SystemVerilog component only."
