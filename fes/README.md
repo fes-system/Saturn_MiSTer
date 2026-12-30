@@ -20,8 +20,11 @@ files.qip lists the five memory images for provenance review.
    The shell generates the clocks. The DE25 fit times the FX68K paths at
    full rate and keeps the core paths timed across the replaced MiSTer
    host and scaler. Review the resulting timing reports before kit use.
-   SDRAM1 uses the shell input cells and a falling-edge handoff to meet
-   the original state[5] read schedule at all four settings.
+   The shell DQ cells sample at 9/11, 16/20, 20/26 or 17/20 of a
+   controller cycle, depending on the active clock. The controller takes
+   the registered word at READ + 5.0 and buffers the pair with the delayed
+   state[6] tag. This adds one RAM cycle to the original output schedule.
+   Confirm VDP2 fetch deadlines and SCSP read data on the hardware.
 2. Check both memory interfaces. The single-module path routes RAMH loads
    and stores to rtl/ddram.sv at byte base 0x30000000. Verify RAMH readback,
    byte masks and wait states on a kit before testing BIOS execution.

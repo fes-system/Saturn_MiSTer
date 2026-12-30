@@ -131,7 +131,7 @@ module sdram1
 		bit [ 1:0] BE;		//write byte enable
 		bit        RFS;	//refresh	
 	} state_t;
-	state_t state[6];
+	state_t state[7];
 	reg [ 3: 0] st_num;
 	
 	reg [16: 1] raddr01[2];
@@ -327,6 +327,7 @@ module sdram1
 		state[3] <= state[2];
 		state[4] <= state[3];
 		state[5] <= state[4];
+		state[6] <= state[5]; // FES: keep the tag through the rising handoff.
 	end
 	
 	wire [ 1:0] ctrl_cmd   = state[0].CMD;
@@ -341,28 +342,29 @@ module sdram1
 	wire        ctrl_chip  = state[0].CHIP;
 	
 	wire       data_read = state[4].RD;
-	wire       out_read  = state[5].RD;
-	wire [1:0] out_bank  = state[5].BANK;
-	wire       out_half  = state[5].HALF;
-	wire       out_word  = state[5].WORD;
+	wire       out_read  = state[6].RD;
+	wire [1:0] out_bank  = state[6].BANK;
+	wire       out_half  = state[6].HALF;
+	wire       out_word  = state[6].WORD;
 	
 	reg [31:0] dout[4];
 	reg [15:0] dout2;
-    // FES: the falling edge at READ + 4.5 leaves the pair ready at state[5].
+    // FES: the input cell hands off at READ + 5.0. Use the next tag
+    // in state[6] for the pair on the next controller tick. The first
+    // beat stays in the history register until the next complete word.
     wire [15:0] rbuf0;
-    fes_sdram_capture #(.FALLING(1)) capture (
+    fes_sdram_capture #(.FALLING(0)) capture (
         .capture_clock(capture_clock), .clock(clk),
         .SDRAM_DQ(SDRAM_DQ), .data(rbuf0)
     );
-	always @(posedge clk) begin
-		reg [15:0] rbuf1;
-		
-		rbuf1 <= rbuf0;
+    reg [15:0] rbuf1;
+    always @(posedge clk) begin
+        rbuf1 <= rbuf0;
+        if (out_read && !out_bank[1] && out_word)
+            dout[{out_bank[0],out_half}] <= {rbuf1,rbuf0};
+        if (out_read && out_bank[1]) dout2 <= rbuf0;
+    end
 
-		if (out_read && !out_bank[1] && out_word) dout[{out_bank[0],out_half}] <= {rbuf1,rbuf0};
-		if (out_read &&  out_bank[1]) dout2 <= rbuf0;
-	end
-		
 	assign {dout_a0,dout_a1,dout_b0,dout_b1} = {dout[0],dout[1],dout[2],dout[3]};
 	assign ch2dout = dout2;
 	

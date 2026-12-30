@@ -1,7 +1,7 @@
-# SDRAM1 issues READ from state[0]. The falling-edge handoff at 4.5
-# makes the word available before state[5] consumes the word pair.
+# FES: rising-edge DQ handoff at READ + 5.0. The next controller tick
+# joins the burst using its delayed command in state[6].
 version = 1
 cas_latency = 3
 controller_clock = 1
 capture_clock = 2
-read_clock = 4.5
+read_clock = 5.0
