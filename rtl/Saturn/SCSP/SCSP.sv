@@ -2,6 +2,7 @@
 `define SIM
 // synopsys translate_on
 
+// FES: Quartus Pro requires variable ports for procedural assignments.
 module SCSP (
 	input              CLK,
 	input              RST_N,
@@ -12,7 +13,7 @@ module SCSP (
 	input              CE_R,
 	input              CE_F,
 	input      [15: 0] DI,
-	output     [15: 0] DO,
+	output logic     [15: 0] DO,
 	input              CS_N,
 	input              AD_N,
 	input              DTEN_N,
@@ -24,7 +25,7 @@ module SCSP (
 	output reg         SCCE_F,
 	input      [23: 1] SCA,
 	input      [15: 0] SCDI,
-	output     [15: 0] SCDO,
+	output logic     [15: 0] SCDO,
 	input              SCRW_N,
 	input              SCAS_N,
 	input              SCLDS_N,

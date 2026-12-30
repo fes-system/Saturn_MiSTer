@@ -526,15 +526,18 @@ module emu
 	wire [13:0] joy2 = ~joystick_1[13:0];
 `endif
 
+	// FES: drive the shell output net from a registered SNAC value.
+	reg [6:0] snac_out;
+	assign USER_OUT = snac_out;
 	wire snac = status[27];
 	reg  [6:0] USERJOYSTICK;
 	wire [6:0] USERJOYSTICKOUT;
 	always @(posedge clk_sys) begin
 		if (snac) begin
 			USERJOYSTICK <= {USER_IN[4], USER_IN[6], USER_IN[2], USER_IN[3], USER_IN[5], USER_IN[0], USER_IN[1]};//TH, C(TR), B(TL), R, L, D, U
-			USER_OUT <= {USERJOYSTICKOUT[5], USERJOYSTICKOUT[2], USERJOYSTICKOUT[6], USERJOYSTICKOUT[3], USERJOYSTICKOUT[4], USERJOYSTICKOUT[0], USERJOYSTICKOUT[1]};
+			snac_out <= {USERJOYSTICKOUT[5], USERJOYSTICKOUT[2], USERJOYSTICKOUT[6], USERJOYSTICKOUT[3], USERJOYSTICKOUT[4], USERJOYSTICKOUT[0], USERJOYSTICKOUT[1]};
 		end else begin
-			USER_OUT <= '1;
+			snac_out <= '1;
 		end
 	end
 	
@@ -674,7 +677,8 @@ module emu
 	);
 	
 	wire SCSP_CE;		//SCSP clock 22.5792MHz
-	wire SCSP_DIV;
+	logic SCSP_DIV = 0; // FES: the clock-enable divider retains its phase.
+
 	always @(posedge clk_sys) 
 		if (SCSP_2X_CE) SCSP_DIV <= ~SCSP_DIV;
 		

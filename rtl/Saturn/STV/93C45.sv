@@ -1,3 +1,4 @@
+// FES: declare procedural outputs as variables for Quartus Pro.
 module E93C45
 #(parameter init_file = " ")
 (
@@ -5,7 +6,7 @@ module E93C45
 	input              RST_N,
 	
 	input              DI,
-	output             DO,
+	output logic             DO,
 	input              CS,
 	input              SK,
 	

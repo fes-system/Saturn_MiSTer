@@ -1,3 +1,4 @@
+// FES: declare procedural outputs as variables for Quartus Pro.
 module YGR019 (
 	input              CLK,
 	input              RST_N,
@@ -41,8 +42,8 @@ module YGR019 (
 	input              CD_CK,
 	input              CD_AUDIO,
 	
-	output     [15: 0] CD_SL,
-	output     [15: 0] CD_SR,
+	output logic     [15: 0] CD_SL,
+	output logic     [15: 0] CD_SR,
 	
 	input              FAST
 	

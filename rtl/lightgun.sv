@@ -1,3 +1,4 @@
+// FES: declare procedural outputs as variables for Quartus Pro.
 module lightgun
 (
 	input        CLK,
@@ -30,11 +31,11 @@ module lightgun
 	
 	output       CROSS_DRAW,
 	
-	output       SENSOR,
-	output       BTN_A,
-	output       BTN_B,
-	output       BTN_C,
-	output       BTN_START
+	output logic       SENSOR,
+	output logic       BTN_A,
+	output logic       BTN_B,
+	output logic       BTN_C,
+	output logic       BTN_START
 );
 
 assign CROSS_DRAW = ~offscreen & draw;

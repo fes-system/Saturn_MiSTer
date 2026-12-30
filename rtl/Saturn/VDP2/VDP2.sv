@@ -2,6 +2,7 @@
 
 import VDP2_PKG::*;
 	
+// FES: Quartus Pro requires variable ports for procedural assignments.
 module VDP2 (
 	input             CLK,
 	input             RST_N,
@@ -26,7 +27,7 @@ module VDP2 (
 	output            HTIM_N,
 	output            VTIM_N,
 	input      [15:0] FBDI,
-	output     [15:0] FBDO,
+	output logic     [15:0] FBDO,
 	
 	input             PAL,
 	

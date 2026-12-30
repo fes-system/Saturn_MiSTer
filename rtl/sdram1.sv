@@ -2,12 +2,12 @@ module sdram1
 (
 	// FES: PLL output 2 samples DQ in the input cells.
 	input capture_clock,
-	inout  reg [15:0] SDRAM_DQ,   // 16 bit bidirectional data bus
+	inout wire [15:0] SDRAM_DQ,   // 16 bit bidirectional data bus
 	output reg [12:0] SDRAM_A,    // 13 bit multiplexed address bus
 	output reg        SDRAM_DQML, // byte mask
 	output reg        SDRAM_DQMH, // byte mask
 	output reg  [1:0] SDRAM_BA,   // two banks
-	output            SDRAM_nCS,  // a single chip select
+	output reg        SDRAM_nCS,  // a single chip select
 	output reg        SDRAM_nWE,  // write enable
 	output reg        SDRAM_nRAS, // row address select
 	output reg        SDRAM_nCAS, // columns address select
@@ -383,6 +383,10 @@ module sdram1
 	wire  [1:0] dqm = ~ctrl_be;
 	wire        ra10 = ctrl_word;
 	wire        wa10 = ctrl_word;
+    // FES: only a net can drive a bidirectional pin in Quartus Pro.
+    reg [15:0] dq_d;
+    reg dq_oe = 0;
+    assign SDRAM_DQ = dq_oe ? dq_d : 16'hzzzz;
 	always @(posedge clk) begin
 		if (ctrl_cmd == CTRL_RAS || ctrl_cmd == CTRL_CAS) SDRAM_BA <= (mode == MODE_NORMAL) ? ctrl_bank : 2'b00;
 
@@ -399,9 +403,9 @@ module sdram1
 										   default: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE, SDRAM_nCS} <= {CMD_NOP,1'b1};
 		endcase
 		
-		SDRAM_DQ <= 'Z;
+		dq_oe <= 0;
 		casex({init_done,ctrl_rfs,we,mode,ctrl_cmd})
-			{3'b101, MODE_NORMAL, CTRL_CAS}: begin SDRAM_DQ <= d; dbg_sdram_d <= d; end
+			{3'b101, MODE_NORMAL, CTRL_CAS}: begin dq_oe <= 1; dq_d <= d; dbg_sdram_d <= d; end
 										   default: ;
 		endcase
 

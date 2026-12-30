@@ -1,3 +1,4 @@
+// FES: declare procedural outputs as variables for Quartus Pro.
 module CART (
 	input             CLK,
 	input             RST_N,
@@ -23,11 +24,11 @@ module CART (
 	output            AWAIT_N,
 	output            ARQT_N,
 	
-	output     [25:1] MEM_A,
+	output logic     [25:1] MEM_A,
 	input      [15:0] MEM_DI,
-	output     [15:0] MEM_DO,
-	output     [ 1:0] MEM_WE,
-	output            MEM_RD,
+	output logic     [15:0] MEM_DO,
+	output logic     [ 1:0] MEM_WE,
+	output logic            MEM_RD,
 	input             MEM_RDY
 );
 

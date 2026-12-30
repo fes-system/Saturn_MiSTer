@@ -1,3 +1,4 @@
+// FES: Quartus Pro requires variable ports for procedural assignments.
 module VDP1 (
 	input              CLK,
 	input              RST_N,
@@ -15,14 +16,14 @@ module VDP1 (
 	input              REQ_N,
 	output             RDY_N,
 	
-	output             IRQ_N,
+	output logic             IRQ_N,
 	
 	input              DCE_R,
 	input              DCE_F,
 	input              HTIM_N,
 	input              VTIM_N,
 	input      [15: 0] VOUTI,
-	output     [15: 0] VOUTO,
+	output logic     [15: 0] VOUTO,
 	
 	output reg [18: 1] VRAM_A,
 	output reg [15: 0] VRAM_D,

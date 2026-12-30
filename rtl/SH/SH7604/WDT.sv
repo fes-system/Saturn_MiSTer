@@ -1,3 +1,4 @@
+// FES: declare procedural outputs as variables for Quartus Pro.
 module SH7604_WDT
 #(parameter bit DISABLE=0)
 (
@@ -33,7 +34,7 @@ module SH7604_WDT
 	output            IBUS_ACT,
 	
 	output            ITI_IRQ,
-	output            OVF,
+	output logic            OVF,
 	output            PRES,
 	output            MRES
 );

@@ -1,3 +1,4 @@
+// FES: declare procedural outputs as variables for Quartus Pro.
 module ACCLAIM_RAX (
 	input              CLK,
 	input              RST_N,
@@ -24,8 +25,8 @@ module ACCLAIM_RAX (
 	output             RAM_RD,
 	input              RAM_RDY,
 	
-	output     [15: 0] SOUND_L,
-	output     [15: 0] SOUND_R
+	output logic     [15: 0] SOUND_L,
+	output logic     [15: 0] SOUND_R
 );
 
 	bit  [13: 0] ADSP_A;
