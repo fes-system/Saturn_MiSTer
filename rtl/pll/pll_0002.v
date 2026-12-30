@@ -39,7 +39,7 @@ module  pll_0002(
 		.phase_shift1("0 ps"),
 		.duty_cycle1(50),
 		.output_clock_frequency2("114.545598 MHz"),
-		.phase_shift2("7100 ps"), // FES: shell implements capture with retuned high counts.
+		.phase_shift2("7230 ps"), // FES: shell implements capture with retuned high counts.
 		.duty_cycle2(50),
 		.output_clock_frequency3("0 MHz"),
 		.phase_shift3("0 ps"),
