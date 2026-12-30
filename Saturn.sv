@@ -398,19 +398,26 @@ module emu
 	);
 
 	// FES: keep edge history and counters static across Quartus Pro clocks.
-	reg pald = 0, pald2 = 0;
+	// FES: settle each asynchronous level before checking for mode changes.
+    (* async_reg = "true", preserve, dont_merge *) reg [1:0] pal_sync = 0;
+    (* async_reg = "true", preserve, dont_merge *) reg [1:0] dot_sync = 0;
+    (* async_reg = "true", preserve, dont_merge *) reg [1:0] reset_sync = 0;
+    reg pald = 0, pald2 = 0;
 	reg dotsel = 0, dotsel2 = 0;
 	reg resd = 0, resd2 = 0;
 	reg [2:0] pll_state = 0;
 	always @(posedge CLK_50M) begin
 
-		pald  <= PAL;
+		pal_sync <= {pal_sync[0], PAL};
+		pald <= pal_sync[1];
 		pald2 <= pald;
 		
-		dotsel  <= SMPC_DOTSEL;
+		dot_sync <= {dot_sync[0], SMPC_DOTSEL};
+		dotsel <= dot_sync[1];
 		dotsel2 <= dotsel;
 		
-		resd  <= reset;
+		reset_sync <= {reset_sync[0], reset};
+		resd <= reset_sync[1];
 		resd2 <= resd;
 	
 		if (dotsel2 != dotsel || pald2 != pald || (resd && !resd2)) pll_state <= 1;
@@ -444,7 +451,13 @@ module emu
 		end
 	end 
 	
-	wire reset = RESET | status[0] | buttons[1];
+	// FES: assert on host reset and release only after two core edges.
+    (* preserve, dont_merge *) reg [1:0] host_reset_pipe = 2'b11;
+    always @(posedge clk_sys or posedge RESET) begin
+        if (RESET) host_reset_pipe <= 2'b11;
+        else host_reset_pipe <= {host_reset_pipe[0], 1'b0};
+    end
+    wire reset = host_reset_pipe[1] | status[0] | buttons[1];
 	
 	reg rst_ram = 0, stv_res = 0;
 	reg download;
