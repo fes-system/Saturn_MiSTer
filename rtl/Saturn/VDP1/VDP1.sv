@@ -2735,18 +2735,18 @@ module VDP1_PAT_FIFO #(parameter l = 1) (
 	bit  [l-1: 0] RADDR;
 	bit  [l-1: 0] WADDR;
 	bit  [l: 0] AMOUNT;
-	bit         NULL;
+	bit         OUTPUT_CLEARED; // FES: NULL is reserved in Quartus Pro.
 	always @(posedge CLK) begin
 		if (RST) begin
 			AMOUNT <= '0;
 			RADDR <= '0;
 			WADDR <= '0;
-			NULL <= 1;
+			OUTPUT_CLEARED <= 1;
 		end
 		else begin
 			if (WRREQ && !AMOUNT[l]) begin
 				WADDR <= WADDR + 1'd1;
-				NULL <= 0;
+				OUTPUT_CLEARED <= 0;
 			end
 			if (RDREQ && AMOUNT) begin
 				RADDR <= RADDR + 1'd1;
@@ -2797,7 +2797,7 @@ module VDP1_PAT_FIFO #(parameter l = 1) (
 		altdpram_component.wrcontrol_aclr = "OFF",
 		altdpram_component.wrcontrol_reg = "INCLOCK";
 		
-	assign Q = NULL ? '0 : sub_wire0;
+	assign Q = OUTPUT_CLEARED ? '0 : sub_wire0;
 
 endmodule
 
