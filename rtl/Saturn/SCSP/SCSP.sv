@@ -898,11 +898,9 @@ module SCSP (
 
 	//Operation 6: Level calculation
 	SCR3_t       OP6_SCR3;
+	// FES: use a wire so Pro sees the asynchronous reset first.
+	wire [9:0] OP6_LEVEL = LevelAddTL(OP6.LEVEL, OP6_SCR3.TL);
 	always @(posedge CLK or negedge RST_N) begin
-		bit [ 9: 0] LEVEL;
-		
-		LEVEL = LevelAddTL(OP6.LEVEL, OP6_SCR3.TL);
-		
 		if (!RST_N) begin
 			OP7 <= OP7_RESET;
 			// synopsys translate_off
@@ -921,7 +919,7 @@ module SCSP (
 				OP7.RST <= OP6.RST;
 				OP7.KON <= OP6.KON;
 				OP7.KOFF <= OP6.KOFF;
-				OP7.SD <= OP6_SCR3.SDIR ? OP6.WD : VolCalc(OP6.WD, LEVEL);
+				OP7.SD <= OP6_SCR3.SDIR ? OP6.WD : VolCalc(OP6.WD, OP6_LEVEL);
 				OP7.STWINH <= OP6_SCR3.STWINH;
 			end
 		end
