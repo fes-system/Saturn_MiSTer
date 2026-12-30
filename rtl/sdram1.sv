@@ -80,9 +80,10 @@ module sdram1
 	reg [1:0] mode;
 	reg       init_chip = 0;
 	reg       init_done = 0;
+	// FES: preserve power-up state across clocks in Quartus Pro.
+	reg [4:0] reset = 5'h1f;
+	reg init_old = 0;
 	always @(posedge clk) begin
-		reg [4:0] reset = 5'h1f;
-		reg init_old = 0;
 		
 		if(mode != MODE_NORMAL || init_state != STATE_IDLE || reset) begin
 			init_state <= init_state + 1'd1;

@@ -11,7 +11,6 @@ set_global_assignment -name VHDL_FILE rtl/bram.vhd
 set_global_assignment -name VHDL_FILE rtl/mlab.vhd
 set_global_assignment -name VERILOG_FILE rtl/hps_ext.v
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram1.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram2.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ddram.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/vdp1_fb.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/hps2pad.sv
@@ -23,3 +22,10 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/jtframe_resync.v
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/hps2cdd.sv
 set_global_assignment -name SDC_FILE Saturn.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE Saturn.sv
+
+# FES: enumerate the memory images read by the HDL for licence review.
+set_global_assignment -name MIF_FILE rtl/FX68K/microrom.mem
+set_global_assignment -name MIF_FILE rtl/FX68K/nanorom.mem
+set_global_assignment -name MIF_FILE rtl/Saturn/SMPC/smpc.mif
+set_global_assignment -name MIF_FILE rtl/cdb105m.mif
+set_global_assignment -name MIF_FILE rtl/stv_eeprom.mif

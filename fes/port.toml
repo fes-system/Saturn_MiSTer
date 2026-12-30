@@ -1,0 +1,27 @@
+# FES port metadata (ADR 0011). Read by the FES farm at the commit pinned in
+# fes-system/fes config/cores.toml. Fill every "saturn", then rerun the licence scan.
+version = 1
+core_id = "mister.saturn"
+project = "Saturn"
+system = "saturn"            # FES system id, shared with native cores of the same machine
+family_id = "saturn"
+label = "Sega Saturn"
+description = "Sega Saturn for DE25. Single-SDRAM development target."
+core_class = "console"     # computer | console | handheld | arcade | utility
+standing = "experimental"
+upstream_repo = "https://github.com/MiSTer-devel/Saturn_MiSTer"
+mirror_branch = "master"
+credits = ["MiSTer-devel Saturn contributors"]                # upstream authors, one short line each
+interfaces = [{ id = "fes.mister-shell", major = 1, minor = 0 }]
+# A core used with a keyboard also lists { id = "fes.keyboard.hid", major = 1, minor = 0 }.
+
+[media_profile]
+extensions = [".cue", ".chd"]
+requires_media = true
+supports_saves = false
+
+[presentation]
+family_label = "Sega Saturn"
+
+[licence]
+# default = "GPL-3.0-or-later"  # only if upstream has a root licence file

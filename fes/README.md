@@ -1,0 +1,34 @@
+# FES port
+
+This fork targets Saturn for the FES DE25 against the FES MiSTer shell
+(fes-system/fes ADR 0011). Upstream: https://github.com/MiSTer-devel/Saturn_MiSTer. The `master` branch mirrors
+upstream; port work is on `fes`. Port files live under `fes/`; every edit to
+an upstream file is marked `FES:` with its reason.
+
+## Changes from upstream
+
+The DE25 target is the Saturn project at upstream 964714a0655ca10321c735da2dfb7d828d9966e0.
+The two dual-module projects list sdram2 directly so the Saturn shell sees one
+forwarded clock. The primary controller keeps its reset counter and edge
+detector at module scope so they retain state across clocks in Quartus Pro.
+files.qip lists the five memory images for provenance review.
+
+## Bring-up
+
+1. Review the four dynamic PLL settings in Saturn.sv and the timing exceptions
+   in Saturn.sdc and rtl/FX68K/fx68k.sdc. Check the remaining block-local
+   initializers before attempting a production fit.
+2. Check both memory interfaces. The single-module path routes RAMH loads
+   and stores to rtl/ddram.sv at byte base 0x30000000. Verify RAMH readback,
+   byte masks and wait states on a kit before testing BIOS execution.
+3. Start with a user-supplied regional BIOS and pad input. Disc commands use
+   EXT_BUS 0x34 and 0x35 (rtl/hps_ext.v), sector downloads use ioctl index
+   bits 5:2 equal to 2, and backup storage uses virtual disk 0. Test disc
+   audio and a save across restart with Sega Rally.
+
+## Publication
+
+The initial scan found 80 missing licence declarations and five unlisted
+memory images. The single-module project now lists 88 inputs. 84 still need
+licence evidence, including the five images. Track provenance in
+fes/licenses.json and rerun the gate before publication.
