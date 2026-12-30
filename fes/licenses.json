@@ -14,30 +14,6 @@
       "path": "fes/saturn_rate.sv"
     },
     {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/ADSP_21XX_mem.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/ADSP_21xx/ADSP_2181.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/ADSP_21xx/ADSP_21XX_core.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/ADSP_21xx/ADSP_21XX_pkg.sv"
-    },
-    {
       "basis": "override: Jorge Cwik identifies this FX68K core in rtl/FX68K/fx68k.txt and grants GPL v3 or later in its Copyright section. Covers the SystemVerilog component only.",
       "copyright": [
         "Copyright (c) 2018 by Jorge Cwik"
@@ -375,42 +351,6 @@
       "basis": null,
       "copyright": [],
       "license": null,
-      "path": "rtl/Saturn/STV/5838.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/Saturn/STV/5881.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/Saturn/STV/93C45.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/Saturn/STV/RAX.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/Saturn/STV/STVIO.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/Saturn/STV/STV_CART.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
       "path": "rtl/Saturn/Saturn.sv"
     },
     {
@@ -505,12 +445,6 @@
       "basis": null,
       "copyright": [],
       "license": null,
-      "path": "rtl/mlab.vhd"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
       "path": "rtl/ps2keyboard.sv"
     },
     {
@@ -540,10 +474,6 @@
   ],
   "format": 1,
   "problems": [
-    "rtl/ADSP_21XX_mem.sv: no licence",
-    "rtl/ADSP_21xx/ADSP_2181.sv: no licence",
-    "rtl/ADSP_21xx/ADSP_21XX_core.sv: no licence",
-    "rtl/ADSP_21xx/ADSP_21XX_pkg.sv: no licence",
     "rtl/FX68K/microrom.mem: no licence of its own; a memory file needs one, or an override that says where it comes from",
     "rtl/FX68K/nanorom.mem: no licence of its own; a memory file needs one, or an override that says where it comes from",
     "rtl/SH/SH7034/BSC.sv: no licence",
@@ -596,12 +526,6 @@
     "rtl/Saturn/SMPC/SMPC_pkg.sv: no licence",
     "rtl/Saturn/SMPC/smpc.mif: no licence of its own; a memory file needs one, or an override that says where it comes from",
     "rtl/Saturn/SMPC_HLE.sv: no licence",
-    "rtl/Saturn/STV/5838.sv: no licence",
-    "rtl/Saturn/STV/5881.sv: no licence",
-    "rtl/Saturn/STV/93C45.sv: no licence",
-    "rtl/Saturn/STV/RAX.sv: no licence",
-    "rtl/Saturn/STV/STVIO.sv: no licence",
-    "rtl/Saturn/STV/STV_CART.sv: no licence",
     "rtl/Saturn/Saturn.sv: no licence",
     "rtl/Saturn/VDP1/VDP1.sv: no licence",
     "rtl/Saturn/VDP1/VDP1_pkg.sv: no licence",
@@ -614,7 +538,6 @@
     "rtl/hps2cdd.sv: no licence",
     "rtl/hps2pad.sv: no licence",
     "rtl/lightgun.sv: no licence",
-    "rtl/mlab.vhd: no licence",
     "rtl/ps2keyboard.sv: no licence",
     "rtl/ps2mouse.sv: no licence",
     "rtl/sdram1.sv: no licence",

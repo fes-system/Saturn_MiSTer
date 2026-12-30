@@ -66,6 +66,14 @@ verilator --cc --exe --build -j 3 -Wno-PINMISSING --top-module fes_saturn_boot_p
 "$OBJ/Vfes_saturn_boot_probe" "$BIOS"
 ```
 
+## Source selection
+
+The console configuration instantiates CART. Only STV_BUILD selects STV_CART,
+STVIO and their protection and DSP dependencies. Both arcade projects include
+fes/stv.qip separately. The shared top still mentions the EEPROM image, so
+the licence inventory retains it. No instantiated module needs the standalone
+mlab entity. Intel MLAB RAM block attributes are independent of that entity.
+
 ## Sound CPU provenance
 
 The FX68K source notice, rtl/FX68K/fx68k.txt, identifies the author, core
@@ -75,6 +83,6 @@ the Mega-CD port. The two memory images still need separate evidence.
 ## Publication
 
 The initial scan found 80 missing licence declarations and five unlisted
-memory images. The single-module project now lists 88 inputs. 80 still need
+memory images. The single-module project now lists 77 inputs. 69 still need
 licence evidence, including the five images. Track provenance in
 fes/licenses.json and rerun the gate before publication.

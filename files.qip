@@ -1,14 +1,12 @@
+# FES: the console has no ST-V DSP. No design instantiates the mlab entity.
 set_global_assignment -name QIP_FILE rtl/FX68K/fx68k.qip
 set_global_assignment -name QIP_FILE rtl/SH/SH7604/SH7604.qip
 set_global_assignment -name QIP_FILE rtl/SH/SH7034/SH7034.qip
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/SH_mem.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/SH7604_mem.sv
-set_global_assignment -name QIP_FILE rtl/ADSP_21xx/ADSP_2181.qip
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/ADSP_21XX_mem.sv
 set_global_assignment -name QIP_FILE rtl/Saturn/Saturn.qip
 set_global_assignment -name SYSTEMVERILOG_FILE fes/saturn_rate.sv
 set_global_assignment -name VHDL_FILE rtl/bram.vhd
-set_global_assignment -name VHDL_FILE rtl/mlab.vhd
 set_global_assignment -name VERILOG_FILE rtl/hps_ext.v
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram1.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ddram.sv
@@ -28,4 +26,5 @@ set_global_assignment -name MIF_FILE rtl/FX68K/microrom.mem
 set_global_assignment -name MIF_FILE rtl/FX68K/nanorom.mem
 set_global_assignment -name MIF_FILE rtl/Saturn/SMPC/smpc.mif
 set_global_assignment -name MIF_FILE rtl/cdb105m.mif
+# FES: still named by the shared top, so keep its provenance check.
 set_global_assignment -name MIF_FILE rtl/stv_eeprom.mif
