@@ -399,6 +399,12 @@ module emu
 
 	// FES: keep edge history and counters static across Quartus Pro clocks.
 	// FES: settle each asynchronous level before checking for mode changes.
+    // FES: register the decoded region and reset before crossing to management.
+    reg pal_level = 0, reset_level = 0;
+    always @(posedge clk_sys) begin
+        pal_level <= PAL;
+        reset_level <= reset;
+    end
     (* async_reg = "true", preserve, dont_merge *) reg [1:0] pal_sync = 0;
     (* async_reg = "true", preserve, dont_merge *) reg [1:0] dot_sync = 0;
     (* async_reg = "true", preserve, dont_merge *) reg [1:0] reset_sync = 0;
@@ -408,7 +414,7 @@ module emu
 	reg [2:0] pll_state = 0;
 	always @(posedge CLK_50M) begin
 
-		pal_sync <= {pal_sync[0], PAL};
+		pal_sync <= {pal_sync[0], pal_level};
 		pald <= pal_sync[1];
 		pald2 <= pald;
 		
@@ -416,7 +422,7 @@ module emu
 		dotsel <= dot_sync[1];
 		dotsel2 <= dotsel;
 		
-		reset_sync <= {reset_sync[0], reset};
+		reset_sync <= {reset_sync[0], reset_level};
 		resd <= reset_sync[1];
 		resd2 <= resd;
 	
