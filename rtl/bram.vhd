@@ -31,10 +31,21 @@ END ENTITY;
 
 ARCHITECTURE SYN OF spram_sz IS
 	signal q0 : std_logic_vector((data_width - 1) downto 0);
+    -- FES: forward writes explicitly for Agilex single-port memory.
+    signal forward_write : std_logic := '0';
+    signal write_data : std_logic_vector(data_width-1 downto 0);
 BEGIN
-	q<= q0 when cs = '1' else (others => '1');
+    process(clock)
+    begin
+        if rising_edge(clock) then
+            forward_write <= wren and cs;
+            write_data <= data;
+        end if;
+    end process;
+    q <= (others => '1') when cs = '0' else
+         write_data when forward_write = '1' else q0;
 
-	altsyncram_component : altsyncram
+    altsyncram_component : altsyncram
 	GENERIC MAP (
 		clock_enable_input_a => "BYPASS",
 		clock_enable_output_a => "BYPASS",
@@ -46,7 +57,7 @@ BEGIN
 		outdata_aclr_a => "NONE",
 		outdata_reg_a => "UNREGISTERED",
 		power_up_uninitialized => "FALSE",
-		read_during_write_mode_port_a => "NEW_DATA_WITH_NBE_READ",
+		read_during_write_mode_port_a => "DONT_CARE",
 		init_file => mem_init_file,
 		widthad_a => addr_width,
 		width_a => data_width,
