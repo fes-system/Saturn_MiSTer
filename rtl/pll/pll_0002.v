@@ -12,6 +12,7 @@ module  pll_0002(
 
 	// interface 'outclk1'
 	output wire outclk_1,
+	output wire outclk_2, // FES: SDRAM sample
 
 	// interface 'locked'
 	output wire locked,
@@ -29,15 +30,16 @@ module  pll_0002(
 		.pll_fractional_cout(32),
 		.pll_dsm_out_sel("1st_order"),
 		.operation_mode("direct"),
-		.number_of_clocks(2),
+		// FES: use output 2 for the DE25 DQ sample.
+		.number_of_clocks(3),
 		.output_clock_frequency0("57.272799 MHz"),
 		.phase_shift0("0 ps"),
 		.duty_cycle0(50),
 		.output_clock_frequency1("114.545598 MHz"),
 		.phase_shift1("0 ps"),
 		.duty_cycle1(50),
-		.output_clock_frequency2("0 MHz"),
-		.phase_shift2("0 ps"),
+		.output_clock_frequency2("114.545598 MHz"),
+		.phase_shift2("5800 ps"),
 		.duty_cycle2(50),
 		.output_clock_frequency3("0 MHz"),
 		.phase_shift3("0 ps"),
@@ -232,7 +234,7 @@ module  pll_0002(
 		.pll_slf_rst("true")
 	) altera_pll_i (
 		.rst	(rst),
-		.outclk	({outclk_1, outclk_0}),
+		.outclk	({outclk_2, outclk_1, outclk_0}),
 		.locked	(locked),
 		.reconfig_to_pll	(reconfig_to_pll),
 		.fboutclk	( ),

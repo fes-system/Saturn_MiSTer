@@ -41,9 +41,10 @@ module HPS2CDD (
 	bit         CDD_IO_DONE;
 	bit         CDD_COMM_RDY;
 	bit         CD_IN_MSB = 0;
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	bit         cd_out96_last = 1;
+	bit [ 3: 0] WAIT_CNT = '0;
 	always @(posedge CLK) begin
-		bit         cd_out96_last = 1;
-		bit [ 3: 0] WAIT_CNT = '0;
 	
 		CDD_IO_START <= 0;
 		if (!RST_N) begin
@@ -67,12 +68,13 @@ module HPS2CDD (
 			
 	bit [7:0] HOST_DATA = '0;
 	bit [7:0] CDD_DATA = '0;
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	bit         CDD_NEXT_BYTE = 0;
+	bit [10: 0] DELAY_CNT = '0;
 	always @(posedge CLK) begin
 		bit [ 3: 0] BYTE_POS;
 		bit [ 2: 0] BIT_POS;
 		bit         COMCLK_OLD;
-		bit         CDD_NEXT_BYTE = 0;
-		bit [10: 0] DELAY_CNT = '0;
 		
 		if (CDD_IO_START) CD_COMREQ_N <= 1;
 		if (CDD_NEXT_BYTE) CD_COMREQ_N <= 0;

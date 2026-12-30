@@ -20,7 +20,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/lightgun.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/cofi.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/jtframe_resync.v
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/hps2cdd.sv
-set_global_assignment -name SDC_FILE Saturn.sdc
+# FES: use shell clocks and time all FX68K paths at full rate.
 set_global_assignment -name SYSTEMVERILOG_FILE Saturn.sv
 
 # FES: enumerate the memory images read by the HDL for licence review.

@@ -1,5 +1,7 @@
 module sdram1
 (
+	// FES: PLL output 2 samples DQ in the input cells.
+	input capture_clock,
 	inout  reg [15:0] SDRAM_DQ,   // 16 bit bidirectional data bus
 	output reg [12:0] SDRAM_A,    // 13 bit multiplexed address bus
 	output reg        SDRAM_DQML, // byte mask
@@ -346,11 +348,16 @@ module sdram1
 	
 	reg [31:0] dout[4];
 	reg [15:0] dout2;
+    // FES: the falling edge at READ + 4.5 leaves the pair ready at state[5].
+    wire [15:0] rbuf0;
+    fes_sdram_capture #(.FALLING(1)) capture (
+        .capture_clock(capture_clock), .clock(clk),
+        .SDRAM_DQ(SDRAM_DQ), .data(rbuf0)
+    );
 	always @(posedge clk) begin
-		reg [15:0] rbuf0,rbuf1;
+		reg [15:0] rbuf1;
 		
-		rbuf1 <= rbuf0; 
-		rbuf0 <= SDRAM_DQ;
+		rbuf1 <= rbuf0;
 
 		if (out_read && !out_bank[1] && out_word) dout[{out_bank[0],out_half}] <= {rbuf1,rbuf0};
 		if (out_read &&  out_bank[1]) dout2 <= rbuf0;

@@ -392,13 +392,15 @@ module emu
 //	end
 
 	///////////////////////////////////////////////////
-	wire clk_sys, clk_ram, locked;
+	// FES: forward the retuned DQ sample clock to the controller.
+	wire clk_sys, clk_ram, clk_sample, locked;
 	pll pll
 	(
 		.refclk(CLK_50M),
 		.rst(0),
 		.outclk_0(clk_sys),
 		.outclk_1(clk_ram),
+		.outclk_2(clk_sample),
 		.reconfig_to_pll(reconfig_to_pll),
 		.reconfig_from_pll(reconfig_from_pll), 
 		.locked(locked)
@@ -425,11 +427,12 @@ module emu
 		.reconfig_from_pll(reconfig_from_pll)
 	);
 
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	reg pald = 0, pald2 = 0;
+	reg dotsel = 0, dotsel2 = 0;
+	reg resd = 0, resd2 = 0;
+	reg [2:0] pll_state = 0;
 	always @(posedge CLK_50M) begin
-		reg pald = 0, pald2 = 0;
-		reg dotsel = 0, dotsel2 = 0;
-		reg resd = 0, resd2 = 0;
-		reg [2:0] state = 0;
 
 		pald  <= PAL;
 		pald2 <= pald;
@@ -440,12 +443,12 @@ module emu
 		resd  <= reset;
 		resd2 <= resd;
 	
-		if (dotsel2 != dotsel || pald2 != pald || (resd && !resd2)) state <= 1;
+		if (dotsel2 != dotsel || pald2 != pald || (resd && !resd2)) pll_state <= 1;
 	
 		cfg_write <= 0;
 		if (!cfg_waitrequest) begin
-			if (state) state <= state + 1'd1;
-			case (state)
+			if (pll_state) pll_state <= pll_state + 1'd1;
+			case (pll_state)
 				1: begin
 						cfg_address <= 0;
 						cfg_data <= 0;
@@ -951,10 +954,11 @@ module emu
 	reg          STV_EEPROM_RD;
 	wire [15: 0] STV_EEPROM_Q;
 	wire         STV_EEPROM_RDY;
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	reg eep_load_skip = 0;
+	reg bios_sel_old = 0;
 	always @(posedge clk_sys) begin
-		reg eep_load_skip = 0;
 		reg [1:0] eep_state;
-		reg bios_sel_old = 0;
 		reg [3:0] stv_res_delay;
 		
 		STV_EEP_MEM_WREN <= 0;
@@ -1248,6 +1252,7 @@ module emu
 	//SDRAM1
 	sdram1 sdram1
 	(
+		.capture_clock(clk_sample),
 		.SDRAM_CLK(SDRAM_CLK),
 		.SDRAM_A(SDRAM_A),
 		.SDRAM_BA(SDRAM_BA),
@@ -1700,9 +1705,10 @@ module emu
 
 	reg bk_ena = 0;
 	reg sav_pending = 0;
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	reg old_downloading = 0;
+	reg old_change = 0;
 	always @(posedge clk_sys) begin
-		reg old_downloading = 0;
-		reg old_change = 0;
 
 		old_downloading <= downloading;
 		if(downloading && !old_downloading) bk_ena <= 0;
@@ -1721,12 +1727,13 @@ module emu
 	//reg  bk_reload  = 0;
 	wire [11:0] last_block = {bk_cart,11'h07F};
 
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	reg backup_was_downloading = 0;
+	reg old_load = 0, old_save = 0, old_save_a = 0, old_ack;
 	always @(posedge clk_sys) begin
-		reg old_downloading = 0;
-		reg old_load = 0, old_save = 0, old_save_a = 0, old_ack;
 		reg [1:0] state;
 
-		old_downloading <= downloading;
+		backup_was_downloading <= downloading;
 
 		old_load   <= bk_load;
 		old_save   <= bk_save;
@@ -1748,7 +1755,7 @@ module emu
 				sd_rd <=  bk_load;
 				sd_wr <= 0;
 			end
-			if (old_downloading && !bios_download && !cart_download && bk_ena) begin
+			if (backup_was_downloading && !bios_download && !cart_download && bk_ena) begin
 				bk_state <= 1;
 				bk_loading <= 1;
 				sd_rd <= 1;
@@ -1849,8 +1856,9 @@ module emu
 	wire bk_save_a  = autosave & OSD_STATUS;
 	
 	reg bk_save_req = 0;
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	reg old_save = 0,old_save_a = 0;
 	always @(posedge clk_sys) begin
-		reg old_save = 0,old_save_a = 0;
 		reg old_change;
 		reg sav_pending;
 
@@ -2041,8 +2049,9 @@ module emu
 	
 	wire         pressed = ps2_key[9];
 	wire [ 8: 0] code    = ps2_key[8:0];
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	reg old_state = 0;
 	always @(posedge clk_sys) begin
-		reg old_state = 0;
 	
 		DBG_RUN <= 0;
 		DBG_EXT <= '0;

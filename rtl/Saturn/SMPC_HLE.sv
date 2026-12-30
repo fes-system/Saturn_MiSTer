@@ -105,6 +105,8 @@ module SMPC_HLE (
 	bit  [ 2: 0] SETTIME_POS;
 	bit          RTC_IRQ;
 	
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	bit         EXT_RTC64_OLD = 0;
 	always @(posedge CLK) begin
 `ifdef DEBUG
 		SEC <= 8'h00;
@@ -116,7 +118,6 @@ module SMPC_HLE (
 `else
 		bit         MIN_CLK,HOUR_CLK,DAYS_CLK,MONTH_CLK,YEAR_CLK;
 		bit [ 7: 0] SETTIME_BUF[7];
-		bit         EXT_RTC64_OLD = 0;
 		
 		if (CE) begin
 			MIN_CLK <= 0;

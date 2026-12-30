@@ -742,8 +742,9 @@ module SMPC
 						            '0;
 	
 	bit  [ 3: 0] RTC_INIT[16];
+	// FES: keep edge history and counters static across Quartus Pro clocks.
+	bit         EXT_RTC64_OLD = 0;
 	always @(posedge CLK) begin
-		bit         EXT_RTC64_OLD = 0;
 		
 		if (!RESET_N) begin
 			{RTC_INIT[2],RTC_INIT[1]} <= 8'h59;

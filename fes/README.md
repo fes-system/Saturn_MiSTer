@@ -15,9 +15,13 @@ files.qip lists the five memory images for provenance review.
 
 ## Bring-up
 
-1. Review the four dynamic PLL settings in Saturn.sv and the timing exceptions
-   in Saturn.sdc and rtl/FX68K/fx68k.sdc. Check the remaining block-local
-   initializers before attempting a production fit.
+1. The four retune profiles follow the PAL and dot-select settings in
+   Saturn.sv. Register initializers moved to module scope for Quartus Pro.
+   The shell generates the clocks. The DE25 fit times the FX68K paths at
+   full rate and keeps the core paths timed across the replaced MiSTer
+   host and scaler. Review the resulting timing reports before kit use.
+   SDRAM1 uses the shell input cells and a falling-edge handoff to meet
+   the original state[5] read schedule at all four settings.
 2. Check both memory interfaces. The single-module path routes RAMH loads
    and stores to rtl/ddram.sv at byte base 0x30000000. Verify RAMH readback,
    byte masks and wait states on a kit before testing BIOS execution.

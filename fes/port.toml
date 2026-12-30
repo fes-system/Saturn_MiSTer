@@ -1,5 +1,5 @@
 # FES port metadata (ADR 0011). Read by the FES farm at the commit pinned in
-# fes-system/fes config/cores.toml. Fill every "saturn", then rerun the licence scan.
+# fes-system/fes config/cores.toml. The metadata describes the single-controller build.
 version = 1
 core_id = "mister.saturn"
 project = "Saturn"

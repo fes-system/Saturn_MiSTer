@@ -1,0 +1,7 @@
+# SDRAM1 issues READ from state[0]. The falling-edge handoff at 4.5
+# makes the word available before state[5] consumes the word pair.
+version = 1
+cas_latency = 3
+controller_clock = 1
+capture_clock = 2
+read_clock = 4.5
