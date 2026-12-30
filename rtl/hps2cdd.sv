@@ -293,7 +293,7 @@ module CDFIFO (
 	defparam
 		scfifo_component.add_ram_output_register = "OFF",
 		scfifo_component.intended_device_family = "Cyclone V",
-		scfifo_component.lpm_hint = "RAM_BLOCK_TYPE=M10K",
+		scfifo_component.lpm_hint = "RAM_BLOCK_TYPE=M20K",
 		scfifo_component.lpm_numwords = 64,
 		scfifo_component.lpm_showahead = "ON",
 		scfifo_component.lpm_type = "scfifo",

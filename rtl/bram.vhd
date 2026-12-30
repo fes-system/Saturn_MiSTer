@@ -46,7 +46,7 @@ BEGIN
 		outdata_aclr_a => "NONE",
 		outdata_reg_a => "UNREGISTERED",
 		power_up_uninitialized => "FALSE",
-		read_during_write_mode_port_a => "NEW_DATA_NO_NBE_READ",
+		read_during_write_mode_port_a => "NEW_DATA_WITH_NBE_READ",
 		init_file => mem_init_file,
 		widthad_a => addr_width,
 		width_a => data_width,
@@ -147,14 +147,15 @@ BEGIN
 	q_a<= q0 when cs_a = '1' else (others => '1');
 	q_b<= q1 when cs_b = '1' else (others => '1');
 
+	assert enable_a = enable_b report "FES: shared clock requires matching enables" severity failure;
 	altsyncram_component : altsyncram
 	GENERIC MAP (
-		address_reg_b => "CLOCK1",
+		address_reg_b => "CLOCK0", -- FES: both ports share the board clock and always run.
 		clock_enable_input_a => "NORMAL",
 		clock_enable_input_b => "NORMAL",
 		clock_enable_output_a => "BYPASS",
 		clock_enable_output_b => "BYPASS",
-		indata_reg_b => "CLOCK1",
+		indata_reg_b => "CLOCK0",
 		intended_device_family => "Cyclone V",
 		lpm_type => "altsyncram",
 		numwords_a => 2**addr_width_a,
@@ -165,8 +166,8 @@ BEGIN
 		outdata_reg_a => "UNREGISTERED",
 		outdata_reg_b => "UNREGISTERED",
 		power_up_uninitialized => "FALSE",
-		read_during_write_mode_port_a => "NEW_DATA_NO_NBE_READ",
-		read_during_write_mode_port_b => "NEW_DATA_NO_NBE_READ",
+		read_during_write_mode_port_a => "NEW_DATA_WITH_NBE_READ",
+		read_during_write_mode_port_b => "NEW_DATA_WITH_NBE_READ",
 		init_file => mem_init_file, 
 		widthad_a => addr_width_a,
 		widthad_b => addr_width_b,
@@ -174,15 +175,13 @@ BEGIN
 		width_b => data_width_b,
 		width_byteena_a => 1,
 		width_byteena_b => 1,
-		wrcontrol_wraddress_reg_b => "CLOCK1"
+		wrcontrol_wraddress_reg_b => "CLOCK0"
 	)
 	PORT MAP (
 		address_a => address_a,
 		address_b => address_b,
 		clock0 => clock,
-		clock1 => clock,
 		clocken0 => enable_a,
-		clocken1 => enable_b,
 		data_a => data_a,
 		data_b => data_b,
 		wren_a => wren_a and cs_a,

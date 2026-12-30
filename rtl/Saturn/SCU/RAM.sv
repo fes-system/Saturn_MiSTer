@@ -1,3 +1,4 @@
+// FES: select Agilex 5 M20K storage in Quartus Pro.
 // synopsys translate_off
 `define SIM
 // synopsys translate_on
@@ -74,8 +75,8 @@ module DSP_PRG_RAM
 		altsyncram_component.outdata_aclr_a = "NONE",
 		altsyncram_component.outdata_reg_a = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M10K",
-		altsyncram_component.read_during_write_mode_port_a = "NEW_DATA_NO_NBE_READ",
+		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.read_during_write_mode_port_a = "NEW_DATA_WITH_NBE_READ",
 		altsyncram_component.widthad_a = addr_width,
 		altsyncram_component.width_a = data_width,
 		altsyncram_component.width_byteena_a = 1,
@@ -162,7 +163,7 @@ module DSP_DATA_RAM
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M10K",
+		altsyncram_component.ram_block_type = "M20K",
 		altsyncram_component.widthad_a = addr_width,
 		altsyncram_component.widthad_b = addr_width,
 		altsyncram_component.width_a = data_width,
