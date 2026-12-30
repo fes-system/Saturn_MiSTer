@@ -42,9 +42,8 @@ module emu
 	assign HDMI_BOB_DEINT = status[29];
 	
 	wire [1:0] ar = status[63:62];
-	wire [7:0] arx,ary;
+	reg [7:0] arx,ary; // FES: aspect ratio is procedural.
 
-	
 	always_comb begin
 		if (status[10]) begin
 			arx = 8'd0;
@@ -89,40 +88,11 @@ module emu
 		end
 	end
 	
-	wire [1:0] vcrop_mode = status[81:80];
-	wire [3:0] vcopt    = status[54:51];
-	reg        en216p;
-	reg  [4:0] voff;
-	reg  [9:0] crop_size;
-	always @(posedge CLK_VIDEO) begin
-`ifndef DEBUG
-		en216p <= ((HDMI_WIDTH == 1920) && (HDMI_HEIGHT == 1080) && !forced_scandoubler && !scale);
-`else
-		en216p <= 0;
-`endif		
-		voff <= (vcopt < 6) ? {vcopt,1'b0} : ({vcopt,1'b0} - 5'd24);
+	// FES: the shell scales the native video itself.
+    assign VIDEO_ARX = ar ? {11'd0, ar - 2'd1} : {5'd0, arx};
+    assign VIDEO_ARY = ar ? 13'd0 : {5'd0, ary};
 
-	case (vcrop_mode)
-        2'b01: crop_size <= 10'd216;  // 216p
-        2'b10: crop_size <= 10'd224;  // 224p
-        default: crop_size <= 10'd0;  // Disabled
-    endcase
-	end
-	
-	wire vga_de;
-	video_freak video_freak
-	(
-		.*,
-		.VGA_DE_IN(vga_de),
-		.ARX((!ar) ? arx : (ar - 1'd1)),
-		.ARY((!ar) ? ary : 12'd0),
-		.CROP_SIZE((en216p & |vcrop_mode) ? crop_size : 10'd0),
-		.CROP_OFF(voff),
-		.SCALE(status[56:55])
-	);
-
-
-	///////////////////////////////////////////////////
+///////////////////////////////////////////////////
 	//
 	// Status Bit Map:
 	//             Upper                             Lower              
@@ -1990,26 +1960,14 @@ module emu
 	wire [7:0] crop_b = (hcrop_en && hcrop_blank) ? 8'd0 : cofi_b;
 `endif
 
-	video_mixer #(.LINE_LENGTH(8), .HALF_DEPTH(0), .GAMMA(1)) video_mixer
-	(
-		.*,
-	
-		.ce_pix(DCLK),	
-		.scandoubler(scandoubler),
-		.hq2x(hq2x),	
-		.freeze_sync(),
-	
-		.VGA_DE(vga_de),
-		.R(crop_r),
-		.G(crop_g),
-		.B(crop_b),
-	
-		// Positive pulses.
-		.HSync(analog_hs), 
-		.VSync(analog_vs),  
-		.HBlank(cofi_hbl),
-		.VBlank(cofi_vbl) 
-	);
+	// FES: transfer the Saturn pixel, blanking and sync together to scanout.
+    assign CE_PIXEL = DCLK;
+    assign VGA_DE = ~(cofi_hbl | cofi_vbl);
+    assign VGA_HS = analog_hs;
+    assign VGA_VS = analog_vs;
+    assign VGA_R = crop_r;
+    assign VGA_G = crop_g;
+    assign VGA_B = crop_b;
 
 //adjust analog H/V
 	wire analog_hs, analog_vs;
