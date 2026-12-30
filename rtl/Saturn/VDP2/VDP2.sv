@@ -2087,9 +2087,12 @@ module VDP2 (
 					R0RP_PIPE[i+1] <= R0RP_PIPE[i];
 				end
 				
-				RPxLCSD_PIPE[0] = RPxLCSD[R0_RP];
-				RPxKLCE_PIPE[0] = RPxREG[R0_RP].KLCE;
-				for (int i=0; i<8; i++) begin
+				// FES: feed stage one directly to preserve blocking stage zero semantics in Pro.
+				RPxLCSD_PIPE[0] <= RPxLCSD[R0_RP];
+				RPxLCSD_PIPE[1] <= RPxLCSD[R0_RP];
+				RPxKLCE_PIPE[0] <= RPxREG[R0_RP].KLCE;
+				RPxKLCE_PIPE[1] <= RPxREG[R0_RP].KLCE;
+				for (int i=1; i<8; i++) begin
 					RPxLCSD_PIPE[i+1] <= RPxLCSD_PIPE[i];
 					RPxKLCE_PIPE[i+1] <= RPxKLCE_PIPE[i];
 				end
