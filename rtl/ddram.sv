@@ -20,6 +20,7 @@
 //
 
 
+// FES: use variables for the outputs and requests driven by always_comb.
 module ddram
 (
 	output         DDRAM_CLK,
@@ -37,82 +38,82 @@ module ddram
 	input          rst,
 
 	input  [19: 2] ramh_addr,
-	output [31: 0] ramh_dout,
+	output logic [31: 0] ramh_dout,
 	input  [31: 0] ramh_din,
 	input          ramh_rd,
 	input  [ 3: 0] ramh_wr,
-	output         ramh_busy,
+	output logic         ramh_busy,
 
 `ifndef STV_BUILD
 	input  [18: 1] cdram_addr,
-	output [15: 0] cdram_dout,
+	output logic [15: 0] cdram_dout,
 	input  [15: 0] cdram_din,
 	input          cdram_rd,
 	input  [ 1: 0] cdram_wr,
-	output         cdram_busy,
+	output logic         cdram_busy,
 `endif
 	
 	input  [21: 1] raml_addr,
-	output [15: 0] raml_dout,
+	output logic [15: 0] raml_dout,
 	input  [15: 0] raml_din,
 	input          raml_rd,
 	input  [ 1: 0] raml_wr,
-	output         raml_busy,
+	output logic         raml_busy,
 
 	input  [18: 1] vdp1vram_addr,
-	output [15: 0] vdp1vram_dout,
+	output logic [15: 0] vdp1vram_dout,
 	input  [15: 0] vdp1vram_din,
 	input          vdp1vram_rd,
 	input  [ 1: 0] vdp1vram_wr,
 	input  [ 8: 0] vdp1vram_blen,
-	output         vdp1vram_busy,
+	output logic         vdp1vram_busy,
 
 	input  [18: 1] vdp1fb_addr,
-	output [15: 0] vdp1fb_dout,
+	output logic [15: 0] vdp1fb_dout,
 	input  [15: 0] vdp1fb_din,
 	input          vdp1fb_rd,
 	input  [ 1: 0] vdp1fb_wr,
-	output         vdp1fb_busy,
+	output logic         vdp1fb_busy,
 
 `ifndef STV_BUILD
 	input  [13: 1] cdbuf_addr,
-	output [15: 0] cdbuf_dout,
+	output logic [15: 0] cdbuf_dout,
 	input          cdbuf_rd,
-	output         cdbuf_busy,
+	output logic         cdbuf_busy,
 `endif
 
 	input  [25: 1] cart_addr,
-	output [15: 0] cart_dout,
+	output logic [15: 0] cart_dout,
 	input  [15: 0] cart_din,
 	input          cart_rd,
 	input  [ 1: 0] cart_wr,
-	output         cart_busy,
+	output logic         cart_busy,
 
 `ifdef STV_BUILD
 	input  [ 6: 1] eeprom_addr,
-	output [15: 0] eeprom_dout,
+	output logic [15: 0] eeprom_dout,
 	input          eeprom_rd,
-	output         eeprom_busy,
+	output logic         eeprom_busy,
 
 	input  [24: 1] rax_addr,
-	output [15: 0] rax_dout,
+	output logic [15: 0] rax_dout,
 	input  [15: 0] rax_din,
 	input          rax_rd,
 	input  [ 1: 0] rax_wr,
-	output         rax_busy,
+	output logic         rax_busy,
 `endif
 
 	input  [26: 1] bios_addr,
 	input  [15: 0] bios_din,
 	input  [ 1: 0] bios_wr,
-	output         bios_busy,
+	output logic         bios_busy,
 
 	input  [20: 1] bsram_addr,
-	output [15: 0] bsram_dout,
+	output logic [15: 0] bsram_dout,
 	input  [15: 0] bsram_din,
 	input          bsram_rd,
 	input  [ 1: 0] bsram_wr,
-	output         bsram_busy
+	output logic         bsram_busy
 );
 
 reg  [ 26:  1] ram_address;
@@ -236,9 +237,9 @@ always @(posedge clk) begin
 end
 wire           rst_pulse = (rst && !old_rst);
 
-wire           ramh_fifo_wrreq,ramh_fifo_rdreq;
-wire           vdp1vram_fifo_wrreq,vdp1vram_fifo_rdreq;
-wire           vdp1fb_fifo_wrreq,vdp1fb_fifo_rdreq;
+logic           ramh_fifo_wrreq,ramh_fifo_rdreq;
+logic           vdp1vram_fifo_wrreq,vdp1vram_fifo_rdreq;
+logic           vdp1fb_fifo_wrreq,vdp1fb_fifo_rdreq;
 always_comb begin
 	ramh_fifo_wrreq = (|ramh_wr && !ramh_wr_old);
 	ramh_fifo_rdreq = (state == 3'h1 && !DDRAM_BUSY && ram_chan == 4'd0);
