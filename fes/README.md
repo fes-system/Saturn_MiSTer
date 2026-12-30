@@ -35,6 +35,28 @@ files.qip lists the five memory images for provenance review.
    bits 5:2 equal to 2, and backup storage uses virtual disk 0. Test disc
    audio and a save across restart with Sega Rally.
 
+## Memory read regression
+
+Use the FES Verilator queue with the port as the working directory. SHELL
+names sources/misteross/boards/de25nano/mister_shell in the FES checkout,
+and OBJ is an owned, empty build directory. The test drives CAS 3 data from
+the external command pins, changes all four video addresses on each dot
+and interleaves audio reads. The audio check uses a fixed next-dot deadline.
+The controller clears the pending bit when a command is accepted, ahead
+of the returning data. It does not expose a response-valid strobe.
+
+```sh
+verilator --binary --timing -Wno-fatal --top-module sdr_tb --Mdir "$OBJ" \
+  fes/test_sdram.sv rtl/sdram1.sv "$SHELL/sys/fes_sdram_capture.v" "$SHELL/sys/altddio_out.v"
+for pair in 4365:7143 4651:7442 4685:7207 4396:7473; do
+  "$OBJ/Vsdr_tb" +half="${pair%:*}" +high="${pair#*:}" || exit 1
+done
+```
+
+The two arguments are half the controller period and the capture edge
+offset in ps. They come from the fitted count plan rounded to whole ps.
+This chip model covers reads only. It cannot certify board margin.
+
 ## FES pixel path
 
 The independent filter in fes/pixel_filter.sv applies a horizontal 1:2:1
