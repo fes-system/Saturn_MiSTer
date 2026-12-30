@@ -1869,7 +1869,7 @@ module emu
 		end
 	end
 	
-	assign VGA_F1 = FIELD;
+	// FES: field follows the selected pixel path.
 	
 	//lock resolution for the whole frame.
 	reg [3:0] res = 4'b0000;
@@ -1919,26 +1919,15 @@ module emu
 	wire [7:0] cofi_r, cofi_g, cofi_b;
 	wire       cofi_hs, cofi_vs, cofi_hbl, cofi_vbl;
 
-	cofi coffee (
-		.clk(clk_sys),
-		.pix_ce(DCLK),          
-		.enable(status[50]),    
-		.hblank(~HBL_N),        
-		.vblank(~VBL_N),
-		.hs(~HS_N),
-		.vs(~VS_N),
-		.red(R),
-		.green(G),
-		.blue(B),
-		.hblank_out(cofi_hbl),
-		.vblank_out(cofi_vbl),
-		.hs_out(cofi_hs),
-		.vs_out(cofi_vs),
-		.red_out(cofi_r),
-		.green_out(cofi_g),
-		.blue_out(cofi_b)
-	);
+    // FES: use the native pixel filter and carry the field with its syncs.
+    fes_saturn_pixels video_filter (
+        .clk(clk_sys), .pixel(DCLK), .blend(status[50]),
+        .hs(~HS_N), .vs(~VS_N), .hb(~HBL_N), .vb(~VBL_N), .field(FIELD),
+        .rgb({R,G,B}), .colour({cofi_r,cofi_g,cofi_b}),
+        .control({cofi_hs,cofi_vs,cofi_hbl,cofi_vbl,VGA_F1})
+    );
 `else
+	assign VGA_F1 = FIELD;
 	wire [7:0] cofi_r = R, cofi_g = G, cofi_b = B;
 	wire cofi_hs = ~HS_N, cofi_vs = ~VS_N;
 	wire cofi_hbl = ~HBL_N, cofi_vbl = ~VBL_N;

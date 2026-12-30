@@ -11,6 +11,12 @@
       "basis": "header",
       "copyright": [],
       "license": "GPL-3.0-or-later",
+      "path": "fes/pixel_filter.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
       "path": "fes/saturn_rate.sv"
     },
     {
@@ -396,12 +402,6 @@
       "path": "rtl/cdb105m.mif"
     },
     {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/cofi.sv"
-    },
-    {
       "basis": "header",
       "copyright": [
         "Copyright (c) 2020 Sorgelig"
@@ -534,7 +534,6 @@
     "rtl/Saturn/VDP2/VDP2_pkg.sv: no licence",
     "rtl/bram.vhd: no licence",
     "rtl/cdb105m.mif: no licence of its own; a memory file needs one, or an override that says where it comes from",
-    "rtl/cofi.sv: no licence",
     "rtl/hps2cdd.sv: no licence",
     "rtl/hps2pad.sv: no licence",
     "rtl/lightgun.sv: no licence",

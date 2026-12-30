@@ -32,6 +32,15 @@ files.qip lists the five memory images for provenance review.
    bits 5:2 equal to 2, and backup storage uses virtual disk 0. Test disc
    audio and a save across restart with Sega Rally.
 
+## FES pixel path
+
+The independent filter in fes/pixel_filter.sv applies a horizontal 1:2:1
+average to each component when Composite Blend is on. At an active line
+boundary it repeats the edge colour, excluding blanking. Sync, blanking and
+field go through the same registers during bypass. The regression in
+fes/test_pixels.cpp checks those sidebands during gaps in pixel enable,
+active line boundaries, vertical blanking and changes in the blend control.
+
 ## FES rate enables
 
 The requirements for fes/saturn_rate.sv come from the four consumer rates
@@ -83,6 +92,6 @@ the Mega-CD port. The two memory images still need separate evidence.
 ## Publication
 
 The initial scan found 80 missing licence declarations and five unlisted
-memory images. The single-module project now lists 77 inputs. 69 still need
+memory images. The single-module project now lists 77 inputs. 68 still need
 licence evidence, including the five images. Track provenance in
 fes/licenses.json and rerun the gate before publication.
