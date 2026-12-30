@@ -685,15 +685,9 @@ module emu
 
 	
 	wire SCSP_2X_CE;
-	CEGen SCSP_CEGen
-	(
-		.CLK(clk_sys),
-		.RST_N(1),
-		.IN_CLK(in_clk),
-		.IN_CE(1),
-		.OUT_CLK(22579200*2),
-		.CE(SCSP_2X_CE)
-	);
+	fes_saturn_rate #(.RATE(26'd45158400)) rate_scsp (
+        .clk(clk_sys), .tick(1'b1), .source_hz(in_clk[25:0]), .enable(SCSP_2X_CE)
+    );
 	
 	wire SCSP_CE;		//SCSP clock 22.5792MHz
 	logic SCSP_DIV = 0; // FES: the clock-enable divider retains its phase.
@@ -704,37 +698,19 @@ module emu
 	assign SCSP_CE = SCSP_2X_CE & SCSP_DIV;
 		
 	wire SMPC_CE;		//SMPC clock 4.0000MHz
-	CEGen SMPC_CEGen
-	(
-		.CLK(clk_sys),
-		.RST_N(1),
-		.IN_CLK(22579200*2),
-		.IN_CE(SCSP_2X_CE),
-		.OUT_CLK(4000000),
-		.CE(SMPC_CE)
-	);
+	fes_saturn_rate #(.RATE(26'd4000000)) rate_smpc (
+        .clk(clk_sys), .tick(SCSP_2X_CE), .source_hz(26'd45158400), .enable(SMPC_CE)
+    );
 	
 	wire CD_CE;			//CD clock freq 20.000MHz
-	CEGen CD_CEGen
-	(
-		.CLK(clk_sys),
-		.RST_N(1),
-		.IN_CLK(22579200*2),
-		.IN_CE(SCSP_2X_CE),
-		.OUT_CLK(20000000*2),
-		.CE(CD_CE)
-	);
+	fes_saturn_rate #(.RATE(26'd40000000)) rate_cd (
+        .clk(clk_sys), .tick(SCSP_2X_CE), .source_hz(26'd45158400), .enable(CD_CE)
+    );
 	
 	wire CDD_2X_CE;	//CD data clock 44.1kHz x 2(channel) x 2(speed)
-	CEGen CDD_CEGen
-	(
-		.CLK(clk_sys),
-		.RST_N(1),
-		.IN_CLK(22579200*2),
-		.IN_CE(SCSP_2X_CE),
-		.OUT_CLK(44100*2*2),
-		.CE(CDD_2X_CE)
-	);
+	fes_saturn_rate #(.RATE(26'd176400)) rate_cdd (
+        .clk(clk_sys), .tick(SCSP_2X_CE), .source_hz(26'd45158400), .enable(CDD_2X_CE)
+    );
 	
 	Saturn 
 `ifdef MISTER_DUAL_SDRAM

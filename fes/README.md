@@ -30,9 +30,20 @@ files.qip lists the five memory images for provenance review.
    bits 5:2 equal to 2, and backup storage uses virtual disk 0. Test disc
    audio and a save across restart with Sega Rally.
 
+## FES rate enables
+
+The requirements for fes/saturn_rate.sv come from the four consumer rates
+and the Saturn dot-clock table. An enabled source tick contributes the
+target rate in Hz. A pulse spends one source rate, retaining the remainder.
+This gives 45.1584 MHz from the video clock and 4 MHz, 40 MHz and 176.4 kHz
+from those ticks. The module starts at zero credit and keeps its credit on
+a region change. No upstream divider implementation is used. This is an
+independent implementation in the port worktree, without personnel separation.
+The test in fes/test_rate.cpp counts ticks, stalls and rate changes.
+
 ## Publication
 
 The initial scan found 80 missing licence declarations and five unlisted
-memory images. The single-module project now lists 88 inputs. 84 still need
+memory images. The single-module project now lists 88 inputs. 83 still need
 licence evidence, including the five images. Track provenance in
 fes/licenses.json and rerun the gate before publication.

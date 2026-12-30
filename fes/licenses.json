@@ -8,6 +8,12 @@
       "path": "Saturn.sv"
     },
     {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "fes/saturn_rate.sv"
+    },
+    {
       "basis": null,
       "copyright": [],
       "license": null,
@@ -30,12 +36,6 @@
       "copyright": [],
       "license": null,
       "path": "rtl/ADSP_21xx/ADSP_21XX_pkg.sv"
-    },
-    {
-      "basis": null,
-      "copyright": [],
-      "license": null,
-      "path": "rtl/CEGen.vhd"
     },
     {
       "basis": null,
@@ -544,7 +544,6 @@
     "rtl/ADSP_21xx/ADSP_2181.sv: no licence",
     "rtl/ADSP_21xx/ADSP_21XX_core.sv: no licence",
     "rtl/ADSP_21xx/ADSP_21XX_pkg.sv: no licence",
-    "rtl/CEGen.vhd: no licence",
     "rtl/FX68K/fx68k.sv: no licence",
     "rtl/FX68K/fx68kAlu.sv: no licence",
     "rtl/FX68K/microrom.mem: no licence of its own; a memory file needs one, or an override that says where it comes from",

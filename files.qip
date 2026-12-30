@@ -6,7 +6,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/SH7604_mem.sv
 set_global_assignment -name QIP_FILE rtl/ADSP_21xx/ADSP_2181.qip
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/ADSP_21XX_mem.sv
 set_global_assignment -name QIP_FILE rtl/Saturn/Saturn.qip
-set_global_assignment -name VHDL_FILE rtl/CEGen.vhd
+set_global_assignment -name SYSTEMVERILOG_FILE fes/saturn_rate.sv
 set_global_assignment -name VHDL_FILE rtl/bram.vhd
 set_global_assignment -name VHDL_FILE rtl/mlab.vhd
 set_global_assignment -name VERILOG_FILE rtl/hps_ext.v
