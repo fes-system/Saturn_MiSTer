@@ -93,7 +93,7 @@ END spram;
 
 ARCHITECTURE SYN OF spram IS
 BEGIN
-	spram_sz : work.spram_sz
+	spram_sz : entity work.spram_sz
 	generic map(addr_width, data_width, 2**addr_width, mem_init_file, mem_name)
 	port map(clock,address,data,enable,wren,q,cs);
 END SYN;
@@ -224,7 +224,7 @@ end entity;
 
 ARCHITECTURE SYN OF DualPortRAM IS
 BEGIN
-	ram : work.dpram_dif generic map(addrbits,databits,addrbits,databits)
+	ram : entity work.dpram_dif generic map(addrbits,databits,addrbits,databits)
 	port map(clock,address_a,data_a,'1',wren_a,q_a,'1',address_b,data_b,'1',wren_b,q_b,'1');
 END SYN;
 
@@ -255,25 +255,25 @@ END obj_cache;
 ARCHITECTURE SYN OF obj_cache IS
 BEGIN
 
-	ram0: work.dpram_dif generic map(7,8,7,8)
+	ram0: entity work.dpram_dif generic map(7,8,7,8)
 	port map
 	(
 		clock, rdaddress, (others => '0'), '1', '0', q(7 downto 0), '1', wraddress, data(7 downto 0), '1', wren and byteena_a(0)
 	);
 
-	ram1: work.dpram_dif generic map(7,8,7,8)
+	ram1: entity work.dpram_dif generic map(7,8,7,8)
 	port map
 	(
 		clock, rdaddress, (others => '0'), '1', '0', q(15 downto 8), '1', wraddress, data(15 downto 8), '1', wren and byteena_a(1)
 	);
 
-	ram2: work.dpram_dif generic map(7,8,7,8)
+	ram2: entity work.dpram_dif generic map(7,8,7,8)
 	port map
 	(
 		clock, rdaddress, (others => '0'), '1', '0', q(23 downto 16), '1', wraddress, data(23 downto 16), '1', wren and byteena_a(2)
 	);
 	
-	ram3: work.dpram_dif generic map(7,8,7,8)
+	ram3: entity work.dpram_dif generic map(7,8,7,8)
 	port map
 	(
 		clock, rdaddress, (others => '0'), '1', '0', q(31 downto 24), '1', wraddress, data(31 downto 24), '1', wren and byteena_a(3)
@@ -320,7 +320,7 @@ end entity;
 
 ARCHITECTURE SYN OF dpram IS
 BEGIN
-	ram : work.dpram_dif generic map(addr_width,data_width,addr_width,data_width,mem_init_file)
+	ram : entity work.dpram_dif generic map(addr_width,data_width,addr_width,data_width,mem_init_file)
 	port map(clock,address_a,data_a,enable_a,wren_a,q_a,cs_a,address_b,data_b,enable_b,wren_b,q_b,cs_b);
 END SYN;
 

@@ -1,3 +1,4 @@
+// FES: end each simulation-only reset before the synthesised watchdog.
 // FES: declare procedural outputs as variables for Quartus Pro.
 module SH7604_WDT
 #(parameter bit DISABLE=0)
@@ -66,7 +67,7 @@ module SH7604_WDT
 			// synopsys translate_off
 			WDTOVF_N <= 1;
 			WRES <= 0;
-			// synopsys translate_onn
+			// synopsys translate_on
 		end
 		else begin
 			if (!RES_N) begin
@@ -97,7 +98,7 @@ module SH7604_WDT
 			SBY_TME <= 0;
 			// synopsys translate_off
 			NMI_OLD <= 0;
-			// synopsys translate_onn
+			// synopsys translate_on
 		end
 		else begin
 			if (!RES_N) begin
