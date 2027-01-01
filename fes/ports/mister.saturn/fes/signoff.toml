@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+version = 1
+
+# Quartus reports a placement-dependent subset of these launch registers.
+# Bound each group by the named RTL fields. Count a fitter copy against
+# the same limit. No clock exception or crossing is described by this table.
+
+[[basis]]
+rule = "TMC-20602"
+name = "clock-and-reset-release"
+count = 2
+minimum = 0
+match = { "0" = '<emu>(?:reset_sync\[2\]|clock_start\|locked_sync\[1\])' }
+qualifier = "SaturnBoot uses only the last stages of the board reset and PLL lock synchronizers to release the console on the core clock. Their common synchronous reset reaches the bus, display, RAM controls and peripherals. The synchronizer inputs and the asynchronous assertion paths are outside this placement review."
+
+[[basis]]
+rule = "TMC-20602"
+name = "host-load-and-reset"
+count = 18
+minimum = 0
+match = { "0" = '<emu>hps_io\|(?:status\[0\]|ioctl_download|ioctl_index\[(?:[0-9]|1[0-5])\])(?:~DUPLICATE)?' }
+qualifier = "hps_io latches status bit zero, the file command and its 16-bit index on clk_sys, the same core clock used by the console. The slot 2 comparison and transfer flag hold execution during a firmware upload. The reset bit also holds the CPU and its peripherals. These enable paths remain timed."
+
+[[basis]]
+rule = "TMC-20602"
+name = "cold-start"
+count = 2
+minimum = 0
+match = { "0" = '<emu>board\|(?:initialized|console\|board\|memory\|loaded)' }
+qualifier = "boot_memory records acceptance of a complete image and boot_board records the end of the RAM clear. Both are synchronous and intentionally gate the SH-2 and console state until memory is usable."
+
+[[basis]]
+rule = "TMC-20602"
+name = "latched-sh2-request"
+count = 38
+minimum = 0
+match = { "0" = '<emu>board\|console\|board\|(?:pending|wr|lanes\[[0-3]\]|addr\[(?:[0-9]|[12][0-9]|3[01])\])(?:~DUPLICATE)?' }
+qualifier = "boot_system registers the external request before decoding it. Its pending and direction bits, four byte enables and 32-bit address select memory, peripheral and display writes and the reply mux. They hold until the synchronous reply. The geometry of these paths varies with placement and the bus remains subject to setup and hold analysis."
+
+[[basis]]
+rule = "TMC-20602"
+name = "video-memory-replies"
+count = 7
+minimum = 0
+match = { "0" = '<emu>board\|(?:strips\|(?:beat\[[0-2]\]|local_return|filling)|console\|(?:draw_port\|servicing|scan\|returning))(?:~DUPLICATE)?' }
+qualifier = "The video cache uses the beat counter, fill and local return flags to release a word. boot_video_port and boot_backdrop steer that reply to the drawing engine, scanout or CPU. These registers enable clients on one core clock. DDRAM FIFO crossings are reviewed separately by the shell."
+
+[[basis]]
+rule = "TMC-20602"
+name = "video-burst-word"
+count = 3
+minimum = 0
+match = { "0" = '<emu>board\|strips\|wanted\[[0-2]\]' }
+qualifier = "boot_video_cache latches the requested word within an eight-beat line on a miss. These three bits select which returned beat to save and whether to forward the last beat directly. The shared reply reaches the CPU, drawing engine and scanout clients on one core clock. The cache holds the read port until the final beat, including gaps in DDRAM replies. All paths remain timed."
+
+[[basis]]
+rule = "TMC-20602"
+name = "raster-position"
+count = 18
+minimum = 0
+match = { "0" = '<emu>board\|console\|timing\|[xy]\[[0-8]\](?:~DUPLICATE)?' }
+qualifier = "The two nine-bit boot_raster counters drive line preparation, frame events, clipping, sprite selection and background addressing. The pixel strobe is an enable in the core clock domain. The counters and their consumers remain timed on that clock."
+
+[[basis]]
+rule = "TMC-20602"
+name = "drawing-texture-address"
+count = 37
+minimum = 0
+match = { "0" = '<emu>board\|console\|painter\|(?:pending|tx\[[0-8]\]|ty\[[0-7]\]|word\[(?:0\]\[[45]|2\]\[[3-5]|5\]\[(?:[0-9]|1[0-3]))\])(?:~DUPLICATE)?' }
+qualifier = "boot_draw steers its outstanding request using pending, texel coordinates and the command fields for orientation, colour mode and size. They feed the texture address, clipping and shared memory selection in the same clock domain. Only these fields of words 0, 2 and 5 are covered. Routed timing remains required."

@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "Vfes_saturn_boot_irq.h"
+#include <cassert>
+#include <cstdio>
+
+int main() {
+    Vfes_saturn_boot_irq s;
+    auto edge=[&] {
+        s.clk=0;
+        s.eval();
+        s.clk=1;
+        s.eval();
+    };
+    s.reset=1;
+    s.dsp_end=s.dma_done=0;
+    s.draw_done=s.status_irq=s.sound_irq=0;
+    s.hblank=s.vblank=s.accepted=s.wr=0;
+    s.valid=1;
+    s.addr=0x25fe00a0;
+    s.lanes=15;
+    edge();
+    s.reset=0;
+    edge();
+    assert(s.selected && s.rdata==0xbfff);
+    s.hblank=s.vblank=1;
+    edge();
+    s.addr+=4;
+    edge();
+    assert(s.selected && s.rdata==5 && s.level==0);
+    s.addr-=4;
+    s.wr=1;
+    s.wdata=0;
+    edge();
+    assert(s.level==15 && s.vector==0x40);
+    s.wr=0;
+    edge();
+    s.accepted=1;
+    edge();
+    assert(s.level==13 && s.vector==0x42);
+    s.accepted=0;
+    s.vblank=0;
+    edge();
+    assert(s.level==14 && s.vector==0x41);
+    s.addr+=4;
+    s.wr=1;
+    s.wdata=4;
+    edge();
+    assert(s.rdata==4);
+    s.wdata=0;
+    edge();
+    assert(s.level==0 && s.rdata==0);
+    s.status_irq=1;
+    edge();
+    s.status_irq=0;
+    assert(s.rdata==128 && s.level==8 && s.vector==0x47);
+    s.wr=0;
+    edge();
+    s.accepted=1;
+    edge();
+    assert(s.rdata==0 && !s.level);
+    s.addr+=4;
+    edge();
+    assert(!s.selected);
+    s.addr-=4;
+    s.accepted=0;
+    s.draw_done=1;
+    edge();
+    s.draw_done=0;
+    assert(s.rdata==0x2000 && s.level==2 && s.vector==0x4d);
+    edge();
+    s.accepted=1;
+    edge();
+    assert(s.rdata==0 && !s.level);
+    s.accepted=0;
+    s.status_irq=s.sound_irq=1;
+    edge();
+    assert(s.rdata==0xc0 && s.level==9 && s.vector==0x46);
+    s.status_irq=0;
+    edge();
+    s.accepted=1;
+    edge();
+    assert(s.rdata==0x80 && s.level==8 && s.vector==0x47);
+    s.accepted=0;
+    edge();
+    assert(s.rdata==0x80);
+    s.sound_irq=0;
+    edge();
+    s.sound_irq=1;
+    edge();
+    assert(s.rdata==0xc0 && s.level==9);
+    // Transfer completions latch while masked. A fresh event wins
+    // even if the previous pending copy was acknowledged on this clock.
+    s.reset=1;
+    s.hblank=s.vblank=s.status_irq=s.draw_done=s.sound_irq=s.accepted=0;
+    edge();
+    s.reset=0;
+    s.dma_done=7;
+    s.addr=0x25fe00a4;
+    s.wr=0;
+    edge();
+    assert(s.rdata==0x0e00 && s.level==0);
+    s.dma_done=0;
+    s.wr=1;
+    s.wdata=0;
+    s.addr-=4;
+    edge();
+    s.wr=0;
+    s.addr+=4;
+    for (unsigned i=0;i<3;i++) {
+        edge();
+        assert(s.vector==0x49+i && s.level==(i==2 ? 5 : 6));
+        s.accepted=1;
+        s.dma_done=4>>i;
+        edge();
+        assert(s.vector==0x49+i);
+        s.dma_done=0;
+        edge();
+        s.accepted=0;
+    }
+    assert(s.rdata==0 && !s.level);
+    s.dsp_end=1;
+    edge();
+    assert(s.rdata==0x20 && s.level==10 && s.vector==0x45);
+    s.dsp_end=0;
+    s.wr=1;
+    s.wdata=0;
+    edge();
+    assert(!s.rdata && !s.level);
+    puts("PASS: blanking, DSP, sound and DMA IRQ edges, mask, priority, acknowledge and clear");
+}

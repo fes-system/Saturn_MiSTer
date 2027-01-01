@@ -1,0 +1,27 @@
+# FES port metadata (ADR 0011). Read by the FES farm at the commit pinned in
+# fes-system/fes config/cores.toml. The metadata describes the BIOS-only DE25 target.
+version = 1
+core_id = "mister.saturn"
+project = "SaturnBoot"
+system = "saturn"            # FES system id, shared with native cores of the same machine
+family_id = "saturn"
+label = "Sega Saturn BIOS"
+description = "Boot a 512 KiB Saturn BIOS on DE25 with stereo sound and an empty drive. Disc images and games are unsupported."
+core_class = "console"     # computer | console | handheld | arcade | utility
+standing = "experimental"
+upstream_repo = "https://github.com/MiSTer-devel/Saturn_MiSTer"
+mirror_branch = "master"
+credits = ["FES contributors", "MiSTer-devel Saturn contributors"]
+interfaces = [
+    { id = "fes.mister-shell", major = 1, minor = 0 },
+    { id = "fes.gamepad.analog", major = 1, minor = 0 },
+]
+
+[media_profile]
+# FES BIOS bring-up: the first BIN entry sends the user image to slot 2.
+extensions = [".bin"]
+requires_media = true
+supports_saves = false
+
+[presentation]
+family_label = "Sega Saturn"
