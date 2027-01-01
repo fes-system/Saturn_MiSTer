@@ -44,12 +44,11 @@ reg [15:0] io_dout;
 reg        dout_en = 0;
 reg  [9:0] byte_cnt;
 
-// FES: keep edge history and counters static across Quartus Pro clocks.
-reg  [7:0] cd_req = 0;
-reg        old_cd = 0;
-reg        old_io_enable = 0;
 always@(posedge clk_sys) begin
 	reg [15:0] cmd;
+	reg  [7:0] cd_req = 0;
+	reg        old_cd = 0;
+	reg        old_io_enable = 0;
 
 	old_cd <= cd_in[96];
 	if(old_cd ^ cd_in[96]) cd_req <= cd_req + 1'd1; 

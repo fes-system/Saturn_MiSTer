@@ -2,7 +2,6 @@
 
 import VDP2_PKG::*;
 	
-// FES: Quartus Pro requires variable ports for procedural assignments.
 module VDP2 (
 	input             CLK,
 	input             RST_N,
@@ -27,7 +26,7 @@ module VDP2 (
 	output            HTIM_N,
 	output            VTIM_N,
 	input      [15:0] FBDI,
-	output logic     [15:0] FBDO,
+	output     [15:0] FBDO,
 	
 	input             PAL,
 	
@@ -188,8 +187,8 @@ module VDP2 (
 	bit          DISP;
 	bit  [ 1: 0] LSMD;
 	VRAMAccessPipeline_t VA_PIPE;
-	NBGState_t BG_PIPE[1:3], BG_PIPE_IN; // FES: keep blocking input separate from Pro pipeline registers.
-	RBGState_t RBG_PIPE[1:3], RBG_PIPE_IN; // FES: keep blocking input separate from Pro pipeline registers.
+	NBGPipeline_t BG_PIPE;
+	RBGPipeline_t RBG_PIPE;
 	ScrollData_t NxOFFX[4];
 	ScrollData_t NxOFFY[4];
 	ScrollData_t VS[2];
@@ -2087,12 +2086,9 @@ module VDP2 (
 					R0RP_PIPE[i+1] <= R0RP_PIPE[i];
 				end
 				
-				// FES: feed stage one directly to preserve blocking stage zero semantics in Pro.
-				RPxLCSD_PIPE[0] <= RPxLCSD[R0_RP];
-				RPxLCSD_PIPE[1] <= RPxLCSD[R0_RP];
-				RPxKLCE_PIPE[0] <= RPxREG[R0_RP].KLCE;
-				RPxKLCE_PIPE[1] <= RPxREG[R0_RP].KLCE;
-				for (int i=1; i<8; i++) begin
+				RPxLCSD_PIPE[0] = RPxLCSD[R0_RP];
+				RPxKLCE_PIPE[0] = RPxREG[R0_RP].KLCE;
+				for (int i=0; i<8; i++) begin
 					RPxLCSD_PIPE[i+1] <= RPxLCSD_PIPE[i];
 					RPxKLCE_PIPE[i+1] <= RPxKLCE_PIPE[i];
 				end
@@ -2301,27 +2297,27 @@ module VDP2 (
 		else begin
 			//NBG0,NBG1,NBG2,NBG3
 			for (int i=0; i<4; i++) begin
-				BG_PIPE_IN.NxPN[i] = VA_PIPE[0].NxA0PN[i] | VA_PIPE[0].NxA1PN[i] | VA_PIPE[0].NxB0PN[i] | VA_PIPE[0].NxB1PN[i];
-				BG_PIPE_IN.NxPNS[i] = VA_PIPE[0].NxA0PN[i] && NxPN_ADDR[NBG_A0VA.Nx][18:17] == 2'b00 ? 2'd0 : 
+				BG_PIPE[0].NxPN[i] = VA_PIPE[0].NxA0PN[i] | VA_PIPE[0].NxA1PN[i] | VA_PIPE[0].NxB0PN[i] | VA_PIPE[0].NxB1PN[i];
+				BG_PIPE[0].NxPNS[i] = VA_PIPE[0].NxA0PN[i] && NxPN_ADDR[NBG_A0VA.Nx][18:17] == 2'b00 ? 2'd0 : 
 									       VA_PIPE[0].NxA1PN[i] && NxPN_ADDR[NBG_A1VA.Nx][18:17] == 2'b01 ? 2'd1 : 
 									       VA_PIPE[0].NxB0PN[i] && NxPN_ADDR[NBG_B0VA.Nx][18:17] == 2'b10 ? 2'd2 : 
 									       2'd3;
-				BG_PIPE_IN.NxCH[i] = VA_PIPE[0].NxA0CH[i] | VA_PIPE[0].NxA1CH[i] | VA_PIPE[0].NxB0CH[i] | VA_PIPE[0].NxB1CH[i];
-				BG_PIPE_IN.NxCHS[i] = VA_PIPE[0].NxA0CH[i] && NxCH_ADDR[NBG_A0VA.Nx][18:17] == 2'b00 ? 2'd0 : 
+				BG_PIPE[0].NxCH[i] = VA_PIPE[0].NxA0CH[i] | VA_PIPE[0].NxA1CH[i] | VA_PIPE[0].NxB0CH[i] | VA_PIPE[0].NxB1CH[i];
+				BG_PIPE[0].NxCHS[i] = VA_PIPE[0].NxA0CH[i] && NxCH_ADDR[NBG_A0VA.Nx][18:17] == 2'b00 ? 2'd0 : 
 									       VA_PIPE[0].NxA1CH[i] && NxCH_ADDR[NBG_A1VA.Nx][18:17] == 2'b01 ? 2'd1 : 
 									       VA_PIPE[0].NxB0CH[i] && NxCH_ADDR[NBG_B0VA.Nx][18:17] == 2'b10 ? 2'd2 : 
 									       2'd3;
 				if (i < 2) begin
-					BG_PIPE_IN.NxVS[i] = VA_PIPE[0].NxA0VS[i] | VA_PIPE[0].NxA1VS[i] | VA_PIPE[0].NxB0VS[i] | VA_PIPE[0].NxB1VS[i];
-					BG_PIPE_IN.NxVSS[i] = VA_PIPE[0].NxA0VS[i] && NxVS_ADDR[18:17] == 2'b00 ? 2'd0 : 
+					BG_PIPE[0].NxVS[i] = VA_PIPE[0].NxA0VS[i] | VA_PIPE[0].NxA1VS[i] | VA_PIPE[0].NxB0VS[i] | VA_PIPE[0].NxB1VS[i];
+					BG_PIPE[0].NxVSS[i] = VA_PIPE[0].NxA0VS[i] && NxVS_ADDR[18:17] == 2'b00 ? 2'd0 : 
 										       VA_PIPE[0].NxA1VS[i] && NxVS_ADDR[18:17] == 2'b01 ? 2'd1 : 
 										       VA_PIPE[0].NxB0VS[i] && NxVS_ADDR[18:17] == 2'b10 ? 2'd2 : 
 										       2'd3;		 
-					BG_PIPE_IN.NxPN_CNT[i] = NBG_PN_CNT[i];
+					BG_PIPE[0].NxPN_CNT[i] = NBG_PN_CNT[i];
 				end
-				BG_PIPE_IN.NxPN_EN[i] = NBG_PN_EN[i];
-				BG_PIPE_IN.NxCH_CNT[i] = NBG_CH_CNT[i];
-				BG_PIPE_IN.NxCH_EN[i] = NBG_CH_EN[i];
+				BG_PIPE[0].NxPN_EN[i] = NBG_PN_EN[i];
+				BG_PIPE[0].NxCH_CNT[i] = NBG_CH_CNT[i];
+				BG_PIPE[0].NxCH_EN[i] = NBG_CH_EN[i];
 			end
 			
 			if (CE_R) begin
@@ -2803,7 +2799,7 @@ module VDP2 (
 					endcase
 				end
 				
-				BG_PIPE[1] <= BG_PIPE_IN;
+				BG_PIPE[1] <= BG_PIPE[0];
 				BG_PIPE[2] <= BG_PIPE[1];
 				BG_PIPE[3] <= BG_PIPE[2];
 				
@@ -2845,26 +2841,26 @@ module VDP2 (
 				PN_RP = (i == 0 ? VA_PIPE[2].R0RP : 1'b1);
 				CH_RP = (i == 0 ? VA_PIPE[4].R0RP : 1'b1);
 				
-				RBG_PIPE_IN.RxCT[i] = VA_PIPE[0].RxA0CT[i] | VA_PIPE[0].RxA1CT[i] | VA_PIPE[0].RxB0CT[i] | VA_PIPE[0].RxB1CT[i];
-				RBG_PIPE_IN.RxCTS[i] = VA_PIPE[0].RxA0CT[i] && RxCT_ADDR[RBG_A0VA.Rx][18:17] == 2'b00 ? 2'd0 : 
+				RBG_PIPE[0].RxCT[i] = VA_PIPE[0].RxA0CT[i] | VA_PIPE[0].RxA1CT[i] | VA_PIPE[0].RxB0CT[i] | VA_PIPE[0].RxB1CT[i];
+				RBG_PIPE[0].RxCTS[i] = VA_PIPE[0].RxA0CT[i] && RxCT_ADDR[RBG_A0VA.Rx][18:17] == 2'b00 ? 2'd0 : 
 									        VA_PIPE[0].RxA1CT[i] && RxCT_ADDR[RBG_A1VA.Rx][18:17] == 2'b01 ? 2'd1 : 
 									        VA_PIPE[0].RxB0CT[i] && RxCT_ADDR[RBG_B0VA.Rx][18:17] == 2'b10 ? 2'd2 : 
 									        2'd3;
-				RBG_PIPE_IN.RxCRCT[i] = VA_PIPE[0].RxCRCT[i];
-				RBG_PIPE_IN.RxPN[i] = VA_PIPE[0].RxA0PN[i] | VA_PIPE[0].RxA1PN[i] | VA_PIPE[0].RxB0PN[i] | VA_PIPE[0].RxB1PN[i];
-				RBG_PIPE_IN.RxPNS[i] = VA_PIPE[0].RxA0PN[i] && RxPN_ADDR[RBG_A0VA.Rx][18:17] == 2'b00 ? 2'd0 : 
+				RBG_PIPE[0].RxCRCT[i] = VA_PIPE[0].RxCRCT[i];
+				RBG_PIPE[0].RxPN[i] = VA_PIPE[0].RxA0PN[i] | VA_PIPE[0].RxA1PN[i] | VA_PIPE[0].RxB0PN[i] | VA_PIPE[0].RxB1PN[i];
+				RBG_PIPE[0].RxPNS[i] = VA_PIPE[0].RxA0PN[i] && RxPN_ADDR[RBG_A0VA.Rx][18:17] == 2'b00 ? 2'd0 : 
 									        VA_PIPE[0].RxA1PN[i] && RxPN_ADDR[RBG_A1VA.Rx][18:17] == 2'b01 ? 2'd1 : 
 									        VA_PIPE[0].RxB0PN[i] && RxPN_ADDR[RBG_B0VA.Rx][18:17] == 2'b10 ? 2'd2 : 
 									        2'd3;
-				RBG_PIPE_IN.RxOVR[i] = RxSCRN_OVER[i];
-				RBG_PIPE_IN.RxCTTP[i] = VA_PIPE[0].RxCTTP[i];
-				RBG_PIPE_IN.RxCH[i] = VA_PIPE[0].RxA0CH[i] | VA_PIPE[0].RxA1CH[i] | VA_PIPE[0].RxB0CH[i] | VA_PIPE[0].RxB1CH[i];
-				RBG_PIPE_IN.RxCHS[i] = VA_PIPE[0].RxA0CH[i] && RxCH_ADDR[RBG_A0VA.Rx][18:17] == 2'b00 ? 2'd0 : 
+				RBG_PIPE[0].RxOVR[i] = RxSCRN_OVER[i];
+				RBG_PIPE[0].RxCTTP[i] = VA_PIPE[0].RxCTTP[i];
+				RBG_PIPE[0].RxCH[i] = VA_PIPE[0].RxA0CH[i] | VA_PIPE[0].RxA1CH[i] | VA_PIPE[0].RxB0CH[i] | VA_PIPE[0].RxB1CH[i];
+				RBG_PIPE[0].RxCHS[i] = VA_PIPE[0].RxA0CH[i] && RxCH_ADDR[RBG_A0VA.Rx][18:17] == 2'b00 ? 2'd0 : 
 									        VA_PIPE[0].RxA1CH[i] && RxCH_ADDR[RBG_A1VA.Rx][18:17] == 2'b01 ? 2'd1 : 
 									        VA_PIPE[0].RxB0CH[i] && RxCH_ADDR[RBG_B0VA.Rx][18:17] == 2'b10 ? 2'd2 : 
 									        2'd3;
-				RBG_PIPE_IN.RxCELLX[i] = VA_PIPE[4].RxX[CH_RP][2:0];
-				RBG_PIPE_IN.RxCT_EN[i] = RBG_CT_EN[i];
+				RBG_PIPE[0].RxCELLX[i] = VA_PIPE[4].RxX[CH_RP][2:0];
+				RBG_PIPE[0].RxCT_EN[i] = RBG_CT_EN[i];
 				
 				if (RBG_PIPE[2].RxPN[i]) begin
 					case (RBG_PIPE[2].RxPNS[i])
@@ -2946,7 +2942,7 @@ module VDP2 (
 				end
 			end
 			
-			RBG_PIPE[1] <= RBG_PIPE_IN;
+			RBG_PIPE[1] <= RBG_PIPE[0];
 			RBG_PIPE[2] <= RBG_PIPE[1];
 			RBG_PIPE[3] <= RBG_PIPE[2];
 			
@@ -3608,10 +3604,10 @@ module VDP2 (
 			CT_CRAM_Q <= '0;
 			// synopsys translate_on
 		end else begin
-			if (RBG_PIPE_IN.RxCRCT[0] && DOT_CE_R) begin
+			if (RBG_PIPE[0].RxCRCT[0] && DOT_CE_R) begin
 				CT_CRAM_A <= RxCT_ADDR[0][10:1];
 			end
-			if (RBG_PIPE_IN.RxCRCT[1] && DOT_CE_R) begin
+			if (RBG_PIPE[0].RxCRCT[1] && DOT_CE_R) begin
 				CT_CRAM_A <= RxCT_ADDR[1][10:1];
 			end
 			
@@ -4116,9 +4112,9 @@ module VDP2 (
 						9'h00E: REG_DO <= REGS.RAMCTL & RAMCTL_MASK;
 						default: REG_DO <= '0;
 					endcase
-					if ({REG_RA,1'b0} == 9'h002 && !REGS.EXTEN.EXLTEN) begin	//EXTEN - FES: register counter captures like other Pro fields
-						REGS.HCNT.HCT <= !REGS.TVMD.HRESO[2] ? {HCT,DOTCLK_DIV[1]&REGS.TVMD.HRESO[1]} : {HCT9,HCT};
-						REGS.VCNT.VCT <= REGS.TVMD.LSMD != 2'b11 && !REGS.TVMD.HRESO[2] ? {1'b0,VCT} : REGS.TVMD.LSMD == 2'b11 && ((!ODD && !NNI) || !REGS.TVMD.HRESO[2]) ? {VCT,~ODD&~NNI} : {VCT,VCT0};
+					if ({REG_RA,1'b0} == 9'h002 && !REGS.EXTEN.EXLTEN) begin	//EXTEN
+						REGS.HCNT.HCT = !REGS.TVMD.HRESO[2] ? {HCT,DOTCLK_DIV[1]&REGS.TVMD.HRESO[1]} : {HCT9,HCT};
+						REGS.VCNT.VCT = REGS.TVMD.LSMD != 2'b11 && !REGS.TVMD.HRESO[2] ? {1'b0,VCT} : REGS.TVMD.LSMD == 2'b11 && ((!ODD && !NNI) || !REGS.TVMD.HRESO[2]) ? {VCT,~ODD&~NNI} : {VCT,VCT0};
 						REGS.TVSTAT.EXLTFG <= 1;
 					end
 					if ({REG_RA,1'b0} == 9'h004) begin								//TVSTAT
@@ -4129,9 +4125,9 @@ module VDP2 (
 			end
 			if (DOT_CE_F || DOT_CE_R) begin
 				EXLAT_N_OLD <= EXLAT_N;
-				if (!EXLAT_N && EXLAT_N_OLD && REGS.EXTEN.EXLTEN) begin	//EXTEN - FES: register counter captures like other Pro fields
-					REGS.HCNT.HCT <= !REGS.TVMD.HRESO[2] ? {HCT,DOTCLK_DIV[1]&REGS.TVMD.HRESO[1]} : {HCT9,HCT};
-					REGS.VCNT.VCT <= REGS.TVMD.LSMD != 2'b11 && !REGS.TVMD.HRESO[2] ? {1'b0,VCT} : REGS.TVMD.LSMD == 2'b11 && ((!ODD && !NNI) || !REGS.TVMD.HRESO[2]) ? {VCT,~ODD&~NNI} : {VCT,VCT0};
+				if (!EXLAT_N && EXLAT_N_OLD && REGS.EXTEN.EXLTEN) begin	//EXTEN
+					REGS.HCNT.HCT = !REGS.TVMD.HRESO[2] ? {HCT,DOTCLK_DIV[1]&REGS.TVMD.HRESO[1]} : {HCT9,HCT};
+					REGS.VCNT.VCT = REGS.TVMD.LSMD != 2'b11 && !REGS.TVMD.HRESO[2] ? {1'b0,VCT} : REGS.TVMD.LSMD == 2'b11 && ((!ODD && !NNI) || !REGS.TVMD.HRESO[2]) ? {VCT,~ODD&~NNI} : {VCT,VCT0};
 					REGS.TVSTAT.EXLTFG <= 1;
 				end
 			end

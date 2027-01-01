@@ -59,8 +59,4 @@ set_global_assignment -name VERILOG_MACRO "STV_BUILD=1"
 
 source sys/sys.tcl
 source sys/sys_dual_sdram.tcl
-# FES: the second controller belongs only to dual-module builds.
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram2.sv
 source files.qip
-# FES: this arcade target also needs the ST-V devices.
-set_global_assignment -name QIP_FILE fes/stv.qip

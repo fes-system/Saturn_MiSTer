@@ -2,7 +2,6 @@
 `define SIM
 // synopsys translate_on
 
-// FES: Quartus Pro requires variable ports for procedural assignments.
 module SCSP (
 	input              CLK,
 	input              RST_N,
@@ -13,7 +12,7 @@ module SCSP (
 	input              CE_R,
 	input              CE_F,
 	input      [15: 0] DI,
-	output logic     [15: 0] DO,
+	output     [15: 0] DO,
 	input              CS_N,
 	input              AD_N,
 	input              DTEN_N,
@@ -25,7 +24,7 @@ module SCSP (
 	output reg         SCCE_F,
 	input      [23: 1] SCA,
 	input      [15: 0] SCDI,
-	output logic     [15: 0] SCDO,
+	output     [15: 0] SCDO,
 	input              SCRW_N,
 	input              SCAS_N,
 	input              SCLDS_N,
@@ -316,7 +315,7 @@ module SCSP (
 				OP2.RST <= RST;
 				OP2.KON <= KEY_RAM_Q[0];
 				OP2.KOFF <= KEY_RAM_Q[1];
-				OP2.PHASE <= PHASE; // FES: match the slot register drivers for Pro.
+				OP2.PHASE = PHASE;
 				OP2.MSK <= OP1_SCR5.MSK;
 				OP2.ND <= NOISE[7:0];
 
@@ -898,9 +897,11 @@ module SCSP (
 
 	//Operation 6: Level calculation
 	SCR3_t       OP6_SCR3;
-	// FES: use a wire so Pro sees the asynchronous reset first.
-	wire [9:0] OP6_LEVEL = LevelAddTL(OP6.LEVEL, OP6_SCR3.TL);
 	always @(posedge CLK or negedge RST_N) begin
+		bit [ 9: 0] LEVEL;
+		
+		LEVEL = LevelAddTL(OP6.LEVEL, OP6_SCR3.TL);
+		
 		if (!RST_N) begin
 			OP7 <= OP7_RESET;
 			// synopsys translate_off
@@ -919,7 +920,7 @@ module SCSP (
 				OP7.RST <= OP6.RST;
 				OP7.KON <= OP6.KON;
 				OP7.KOFF <= OP6.KOFF;
-				OP7.SD <= OP6_SCR3.SDIR ? OP6.WD : VolCalc(OP6.WD, OP6_LEVEL);
+				OP7.SD <= OP6_SCR3.SDIR ? OP6.WD : VolCalc(OP6.WD, LEVEL);
 				OP7.STWINH <= OP6_SCR3.STWINH;
 			end
 		end
@@ -2248,7 +2249,7 @@ module SCSP_KEY_RAM
 //		altsyncram_component.outdata_aclr_b = "NONE",
 //		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 //		altsyncram_component.power_up_uninitialized = "FALSE",
-//		altsyncram_component.ram_block_type = "M20K",
+//		altsyncram_component.ram_block_type = "M10K",
 //		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 //		altsyncram_component.widthad_a = 5,
 //		altsyncram_component.widthad_b = 5,
@@ -2354,7 +2355,7 @@ module SCSP_PHASE_RAM (
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = 5,
 		altsyncram_component.widthad_b = 5,
@@ -2460,7 +2461,7 @@ module SCSP_LFO_RAM (
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = 5,
 		altsyncram_component.widthad_b = 5,
@@ -2566,7 +2567,7 @@ module SCSP_SO_RAM (
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = 5,
 		altsyncram_component.widthad_b = 5,
@@ -2672,7 +2673,7 @@ module SCSP_EVOL_RAM (
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = 5,
 		altsyncram_component.widthad_b = 5,
@@ -2782,7 +2783,7 @@ module SCSP_STACK_RAM
 //		altsyncram_component.outdata_aclr_b = "NONE",
 //		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 //		altsyncram_component.power_up_uninitialized = "FALSE",
-//		altsyncram_component.ram_block_type = "M20K",
+//		altsyncram_component.ram_block_type = "M10K",
 //		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 //		altsyncram_component.widthad_a = 5,
 //		altsyncram_component.widthad_b = 5,
@@ -2910,7 +2911,7 @@ module SCSP_RAM_8X2
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = addr_width,
 		altsyncram_component.widthad_b = addr_width,
@@ -3044,7 +3045,7 @@ module SCSP_RAM_8X4
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = addr_width,
 		altsyncram_component.widthad_b = addr_width,
@@ -3124,7 +3125,7 @@ module SCSP_MPRO_RAM
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = 7,
 		altsyncram_component.widthad_b = 7,

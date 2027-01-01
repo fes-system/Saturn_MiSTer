@@ -42,8 +42,9 @@ module emu
 	assign HDMI_BOB_DEINT = status[29];
 	
 	wire [1:0] ar = status[63:62];
-	reg [7:0] arx,ary; // FES: aspect ratio is procedural.
+	wire [7:0] arx,ary;
 
+	
 	always_comb begin
 		if (status[10]) begin
 			arx = 8'd0;
@@ -88,11 +89,40 @@ module emu
 		end
 	end
 	
-	// FES: the shell scales the native video itself.
-    assign VIDEO_ARX = ar ? {11'd0, ar - 2'd1} : {5'd0, arx};
-    assign VIDEO_ARY = ar ? 13'd0 : {5'd0, ary};
+	wire [1:0] vcrop_mode = status[81:80];
+	wire [3:0] vcopt    = status[54:51];
+	reg        en216p;
+	reg  [4:0] voff;
+	reg  [9:0] crop_size;
+	always @(posedge CLK_VIDEO) begin
+`ifndef DEBUG
+		en216p <= ((HDMI_WIDTH == 1920) && (HDMI_HEIGHT == 1080) && !forced_scandoubler && !scale);
+`else
+		en216p <= 0;
+`endif		
+		voff <= (vcopt < 6) ? {vcopt,1'b0} : ({vcopt,1'b0} - 5'd24);
 
-///////////////////////////////////////////////////
+	case (vcrop_mode)
+        2'b01: crop_size <= 10'd216;  // 216p
+        2'b10: crop_size <= 10'd224;  // 224p
+        default: crop_size <= 10'd0;  // Disabled
+    endcase
+	end
+	
+	wire vga_de;
+	video_freak video_freak
+	(
+		.*,
+		.VGA_DE_IN(vga_de),
+		.ARX((!ar) ? arx : (ar - 1'd1)),
+		.ARY((!ar) ? ary : 12'd0),
+		.CROP_SIZE((en216p & |vcrop_mode) ? crop_size : 10'd0),
+		.CROP_OFF(voff),
+		.SCALE(status[56:55])
+	);
+
+
+	///////////////////////////////////////////////////
 	//
 	// Status Bit Map:
 	//             Upper                             Lower              
@@ -362,15 +392,13 @@ module emu
 //	end
 
 	///////////////////////////////////////////////////
-	// FES: forward the retuned DQ sample clock to the controller.
-	wire clk_sys, clk_ram, clk_sample, locked;
+	wire clk_sys, clk_ram, locked;
 	pll pll
 	(
 		.refclk(CLK_50M),
 		.rst(0),
 		.outclk_0(clk_sys),
 		.outclk_1(clk_ram),
-		.outclk_2(clk_sample),
 		.reconfig_to_pll(reconfig_to_pll),
 		.reconfig_from_pll(reconfig_from_pll), 
 		.locked(locked)
@@ -397,41 +425,27 @@ module emu
 		.reconfig_from_pll(reconfig_from_pll)
 	);
 
-	// FES: keep edge history and counters static across Quartus Pro clocks.
-	// FES: settle each asynchronous level before checking for mode changes.
-    // FES: register the decoded region and reset before crossing to management.
-    reg pal_level = 0, reset_level = 0;
-    always @(posedge clk_sys) begin
-        pal_level <= PAL;
-        reset_level <= reset;
-    end
-    (* async_reg = "true", preserve, dont_merge *) reg [1:0] pal_sync = 0;
-    (* async_reg = "true", preserve, dont_merge *) reg [1:0] dot_sync = 0;
-    (* async_reg = "true", preserve, dont_merge *) reg [1:0] reset_sync = 0;
-    reg pald = 0, pald2 = 0;
-	reg dotsel = 0, dotsel2 = 0;
-	reg resd = 0, resd2 = 0;
-	reg [2:0] pll_state = 0;
 	always @(posedge CLK_50M) begin
+		reg pald = 0, pald2 = 0;
+		reg dotsel = 0, dotsel2 = 0;
+		reg resd = 0, resd2 = 0;
+		reg [2:0] state = 0;
 
-		pal_sync <= {pal_sync[0], pal_level};
-		pald <= pal_sync[1];
+		pald  <= PAL;
 		pald2 <= pald;
 		
-		dot_sync <= {dot_sync[0], SMPC_DOTSEL};
-		dotsel <= dot_sync[1];
+		dotsel  <= SMPC_DOTSEL;
 		dotsel2 <= dotsel;
 		
-		reset_sync <= {reset_sync[0], reset_level};
-		resd <= reset_sync[1];
+		resd  <= reset;
 		resd2 <= resd;
 	
-		if (dotsel2 != dotsel || pald2 != pald || (resd && !resd2)) pll_state <= 1;
+		if (dotsel2 != dotsel || pald2 != pald || (resd && !resd2)) state <= 1;
 	
 		cfg_write <= 0;
 		if (!cfg_waitrequest) begin
-			if (pll_state) pll_state <= pll_state + 1'd1;
-			case (pll_state)
+			if (state) state <= state + 1'd1;
+			case (state)
 				1: begin
 						cfg_address <= 0;
 						cfg_data <= 0;
@@ -457,13 +471,7 @@ module emu
 		end
 	end 
 	
-	// FES: assert on host reset and release only after two core edges.
-    (* preserve, dont_merge *) reg [1:0] host_reset_pipe = 2'b11;
-    always @(posedge clk_sys or posedge RESET) begin
-        if (RESET) host_reset_pipe <= 2'b11;
-        else host_reset_pipe <= {host_reset_pipe[0], 1'b0};
-    end
-    wire reset = host_reset_pipe[1] | status[0] | buttons[1];
+	wire reset = RESET | status[0] | buttons[1];
 	
 	reg rst_ram = 0, stv_res = 0;
 	reg download;
@@ -545,18 +553,15 @@ module emu
 	wire [13:0] joy2 = ~joystick_1[13:0];
 `endif
 
-	// FES: drive the shell output net from a registered SNAC value.
-	reg [6:0] snac_out;
-	assign USER_OUT = snac_out;
 	wire snac = status[27];
 	reg  [6:0] USERJOYSTICK;
 	wire [6:0] USERJOYSTICKOUT;
 	always @(posedge clk_sys) begin
 		if (snac) begin
 			USERJOYSTICK <= {USER_IN[4], USER_IN[6], USER_IN[2], USER_IN[3], USER_IN[5], USER_IN[0], USER_IN[1]};//TH, C(TR), B(TL), R, L, D, U
-			snac_out <= {USERJOYSTICKOUT[5], USERJOYSTICKOUT[2], USERJOYSTICKOUT[6], USERJOYSTICKOUT[3], USERJOYSTICKOUT[4], USERJOYSTICKOUT[0], USERJOYSTICKOUT[1]};
+			USER_OUT <= {USERJOYSTICKOUT[5], USERJOYSTICKOUT[2], USERJOYSTICKOUT[6], USERJOYSTICKOUT[3], USERJOYSTICKOUT[4], USERJOYSTICKOUT[0], USERJOYSTICKOUT[1]};
 		end else begin
-			snac_out <= '1;
+			USER_OUT <= '1;
 		end
 	end
 	
@@ -685,32 +690,55 @@ module emu
 
 	
 	wire SCSP_2X_CE;
-	fes_saturn_rate #(.RATE(26'd45158400)) rate_scsp (
-        .clk(clk_sys), .tick(1'b1), .source_hz(in_clk[25:0]), .enable(SCSP_2X_CE)
-    );
+	CEGen SCSP_CEGen
+	(
+		.CLK(clk_sys),
+		.RST_N(1),
+		.IN_CLK(in_clk),
+		.IN_CE(1),
+		.OUT_CLK(22579200*2),
+		.CE(SCSP_2X_CE)
+	);
 	
 	wire SCSP_CE;		//SCSP clock 22.5792MHz
-	logic SCSP_DIV = 0; // FES: the clock-enable divider retains its phase.
-
+	wire SCSP_DIV;
 	always @(posedge clk_sys) 
 		if (SCSP_2X_CE) SCSP_DIV <= ~SCSP_DIV;
 		
 	assign SCSP_CE = SCSP_2X_CE & SCSP_DIV;
 		
 	wire SMPC_CE;		//SMPC clock 4.0000MHz
-	fes_saturn_rate #(.RATE(26'd4000000)) rate_smpc (
-        .clk(clk_sys), .tick(SCSP_2X_CE), .source_hz(26'd45158400), .enable(SMPC_CE)
-    );
+	CEGen SMPC_CEGen
+	(
+		.CLK(clk_sys),
+		.RST_N(1),
+		.IN_CLK(22579200*2),
+		.IN_CE(SCSP_2X_CE),
+		.OUT_CLK(4000000),
+		.CE(SMPC_CE)
+	);
 	
 	wire CD_CE;			//CD clock freq 20.000MHz
-	fes_saturn_rate #(.RATE(26'd40000000)) rate_cd (
-        .clk(clk_sys), .tick(SCSP_2X_CE), .source_hz(26'd45158400), .enable(CD_CE)
-    );
+	CEGen CD_CEGen
+	(
+		.CLK(clk_sys),
+		.RST_N(1),
+		.IN_CLK(22579200*2),
+		.IN_CE(SCSP_2X_CE),
+		.OUT_CLK(20000000*2),
+		.CE(CD_CE)
+	);
 	
 	wire CDD_2X_CE;	//CD data clock 44.1kHz x 2(channel) x 2(speed)
-	fes_saturn_rate #(.RATE(26'd176400)) rate_cdd (
-        .clk(clk_sys), .tick(SCSP_2X_CE), .source_hz(26'd45158400), .enable(CDD_2X_CE)
-    );
+	CEGen CDD_CEGen
+	(
+		.CLK(clk_sys),
+		.RST_N(1),
+		.IN_CLK(22579200*2),
+		.IN_CE(SCSP_2X_CE),
+		.OUT_CLK(44100*2*2),
+		.CE(CDD_2X_CE)
+	);
 	
 	Saturn 
 `ifdef MISTER_DUAL_SDRAM
@@ -923,11 +951,10 @@ module emu
 	reg          STV_EEPROM_RD;
 	wire [15: 0] STV_EEPROM_Q;
 	wire         STV_EEPROM_RDY;
-	// FES: keep edge history and counters static across Quartus Pro clocks.
-	reg eep_load_skip = 0;
-	reg bios_sel_old = 0;
 	always @(posedge clk_sys) begin
+		reg eep_load_skip = 0;
 		reg [1:0] eep_state;
+		reg bios_sel_old = 0;
 		reg [3:0] stv_res_delay;
 		
 		STV_EEP_MEM_WREN <= 0;
@@ -1221,7 +1248,6 @@ module emu
 	//SDRAM1
 	sdram1 sdram1
 	(
-		.capture_clock(clk_sample),
 		.SDRAM_CLK(SDRAM_CLK),
 		.SDRAM_A(SDRAM_A),
 		.SDRAM_BA(SDRAM_BA),
@@ -1674,10 +1700,9 @@ module emu
 
 	reg bk_ena = 0;
 	reg sav_pending = 0;
-	// FES: keep edge history and counters static across Quartus Pro clocks.
-	reg old_downloading = 0;
-	reg old_change = 0;
 	always @(posedge clk_sys) begin
+		reg old_downloading = 0;
+		reg old_change = 0;
 
 		old_downloading <= downloading;
 		if(downloading && !old_downloading) bk_ena <= 0;
@@ -1696,13 +1721,12 @@ module emu
 	//reg  bk_reload  = 0;
 	wire [11:0] last_block = {bk_cart,11'h07F};
 
-	// FES: keep edge history and counters static across Quartus Pro clocks.
-	reg backup_was_downloading = 0;
-	reg old_load = 0, old_save = 0, old_save_a = 0, old_ack;
 	always @(posedge clk_sys) begin
+		reg old_downloading = 0;
+		reg old_load = 0, old_save = 0, old_save_a = 0, old_ack;
 		reg [1:0] state;
 
-		backup_was_downloading <= downloading;
+		old_downloading <= downloading;
 
 		old_load   <= bk_load;
 		old_save   <= bk_save;
@@ -1724,7 +1748,7 @@ module emu
 				sd_rd <=  bk_load;
 				sd_wr <= 0;
 			end
-			if (backup_was_downloading && !bios_download && !cart_download && bk_ena) begin
+			if (old_downloading && !bios_download && !cart_download && bk_ena) begin
 				bk_state <= 1;
 				bk_loading <= 1;
 				sd_rd <= 1;
@@ -1825,9 +1849,8 @@ module emu
 	wire bk_save_a  = autosave & OSD_STATUS;
 	
 	reg bk_save_req = 0;
-	// FES: keep edge history and counters static across Quartus Pro clocks.
-	reg old_save = 0,old_save_a = 0;
 	always @(posedge clk_sys) begin
+		reg old_save = 0,old_save_a = 0;
 		reg old_change;
 		reg sav_pending;
 
@@ -1869,7 +1892,7 @@ module emu
 		end
 	end
 	
-	// FES: field follows the selected pixel path.
+	assign VGA_F1 = FIELD;
 	
 	//lock resolution for the whole frame.
 	reg [3:0] res = 4'b0000;
@@ -1919,15 +1942,26 @@ module emu
 	wire [7:0] cofi_r, cofi_g, cofi_b;
 	wire       cofi_hs, cofi_vs, cofi_hbl, cofi_vbl;
 
-    // FES: use the native pixel filter and carry the field with its syncs.
-    fes_saturn_pixels video_filter (
-        .clk(clk_sys), .pixel(DCLK), .blend(status[50]),
-        .hs(~HS_N), .vs(~VS_N), .hb(~HBL_N), .vb(~VBL_N), .field(FIELD),
-        .rgb({R,G,B}), .colour({cofi_r,cofi_g,cofi_b}),
-        .control({cofi_hs,cofi_vs,cofi_hbl,cofi_vbl,VGA_F1})
-    );
+	cofi coffee (
+		.clk(clk_sys),
+		.pix_ce(DCLK),          
+		.enable(status[50]),    
+		.hblank(~HBL_N),        
+		.vblank(~VBL_N),
+		.hs(~HS_N),
+		.vs(~VS_N),
+		.red(R),
+		.green(G),
+		.blue(B),
+		.hblank_out(cofi_hbl),
+		.vblank_out(cofi_vbl),
+		.hs_out(cofi_hs),
+		.vs_out(cofi_vs),
+		.red_out(cofi_r),
+		.green_out(cofi_g),
+		.blue_out(cofi_b)
+	);
 `else
-	assign VGA_F1 = FIELD;
 	wire [7:0] cofi_r = R, cofi_g = G, cofi_b = B;
 	wire cofi_hs = ~HS_N, cofi_vs = ~VS_N;
 	wire cofi_hbl = ~HBL_N, cofi_vbl = ~VBL_N;
@@ -1948,14 +1982,26 @@ module emu
 	wire [7:0] crop_b = (hcrop_en && hcrop_blank) ? 8'd0 : cofi_b;
 `endif
 
-	// FES: transfer the Saturn pixel, blanking and sync together to scanout.
-    assign CE_PIXEL = DCLK;
-    assign VGA_DE = ~(cofi_hbl | cofi_vbl);
-    assign VGA_HS = analog_hs;
-    assign VGA_VS = analog_vs;
-    assign VGA_R = crop_r;
-    assign VGA_G = crop_g;
-    assign VGA_B = crop_b;
+	video_mixer #(.LINE_LENGTH(8), .HALF_DEPTH(0), .GAMMA(1)) video_mixer
+	(
+		.*,
+	
+		.ce_pix(DCLK),	
+		.scandoubler(scandoubler),
+		.hq2x(hq2x),	
+		.freeze_sync(),
+	
+		.VGA_DE(vga_de),
+		.R(crop_r),
+		.G(crop_g),
+		.B(crop_b),
+	
+		// Positive pulses.
+		.HSync(analog_hs), 
+		.VSync(analog_vs),  
+		.HBlank(cofi_hbl),
+		.VBlank(cofi_vbl) 
+	);
 
 //adjust analog H/V
 	wire analog_hs, analog_vs;
@@ -1995,9 +2041,8 @@ module emu
 	
 	wire         pressed = ps2_key[9];
 	wire [ 8: 0] code    = ps2_key[8:0];
-	// FES: keep edge history and counters static across Quartus Pro clocks.
-	reg old_state = 0;
 	always @(posedge clk_sys) begin
+		reg old_state = 0;
 	
 		DBG_RUN <= 0;
 		DBG_EXT <= '0;

@@ -1,4 +1,3 @@
-// FES: Quartus Pro requires variable ports for procedural assignments.
 module VDP1 (
 	input              CLK,
 	input              RST_N,
@@ -16,14 +15,14 @@ module VDP1 (
 	input              REQ_N,
 	output             RDY_N,
 	
-	output logic             IRQ_N,
+	output             IRQ_N,
 	
 	input              DCE_R,
 	input              DCE_F,
 	input              HTIM_N,
 	input              VTIM_N,
 	input      [15: 0] VOUTI,
-	output logic     [15: 0] VOUTO,
+	output     [15: 0] VOUTO,
 	
 	output reg [18: 1] VRAM_A,
 	output reg [15: 0] VRAM_D,
@@ -2735,18 +2734,18 @@ module VDP1_PAT_FIFO #(parameter l = 1) (
 	bit  [l-1: 0] RADDR;
 	bit  [l-1: 0] WADDR;
 	bit  [l: 0] AMOUNT;
-	bit         OUTPUT_CLEARED; // FES: NULL is reserved in Quartus Pro.
+	bit         NULL;
 	always @(posedge CLK) begin
 		if (RST) begin
 			AMOUNT <= '0;
 			RADDR <= '0;
 			WADDR <= '0;
-			OUTPUT_CLEARED <= 1;
+			NULL <= 1;
 		end
 		else begin
 			if (WRREQ && !AMOUNT[l]) begin
 				WADDR <= WADDR + 1'd1;
-				OUTPUT_CLEARED <= 0;
+				NULL <= 0;
 			end
 			if (RDREQ && AMOUNT) begin
 				RADDR <= RADDR + 1'd1;
@@ -2797,7 +2796,7 @@ module VDP1_PAT_FIFO #(parameter l = 1) (
 		altdpram_component.wrcontrol_aclr = "OFF",
 		altdpram_component.wrcontrol_reg = "INCLOCK";
 		
-	assign Q = OUTPUT_CLEARED ? '0 : sub_wire0;
+	assign Q = NULL ? '0 : sub_wire0;
 
 endmodule
 

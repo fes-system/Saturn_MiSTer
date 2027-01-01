@@ -20,7 +20,6 @@
 //
 
 
-// FES: use variables for the outputs and requests driven by always_comb.
 module ddram
 (
 	output         DDRAM_CLK,
@@ -38,82 +37,82 @@ module ddram
 	input          rst,
 
 	input  [19: 2] ramh_addr,
-	output logic [31: 0] ramh_dout,
+	output [31: 0] ramh_dout,
 	input  [31: 0] ramh_din,
 	input          ramh_rd,
 	input  [ 3: 0] ramh_wr,
-	output logic         ramh_busy,
+	output         ramh_busy,
 
 `ifndef STV_BUILD
 	input  [18: 1] cdram_addr,
-	output logic [15: 0] cdram_dout,
+	output [15: 0] cdram_dout,
 	input  [15: 0] cdram_din,
 	input          cdram_rd,
 	input  [ 1: 0] cdram_wr,
-	output logic         cdram_busy,
+	output         cdram_busy,
 `endif
 	
 	input  [21: 1] raml_addr,
-	output logic [15: 0] raml_dout,
+	output [15: 0] raml_dout,
 	input  [15: 0] raml_din,
 	input          raml_rd,
 	input  [ 1: 0] raml_wr,
-	output logic         raml_busy,
+	output         raml_busy,
 
 	input  [18: 1] vdp1vram_addr,
-	output logic [15: 0] vdp1vram_dout,
+	output [15: 0] vdp1vram_dout,
 	input  [15: 0] vdp1vram_din,
 	input          vdp1vram_rd,
 	input  [ 1: 0] vdp1vram_wr,
 	input  [ 8: 0] vdp1vram_blen,
-	output logic         vdp1vram_busy,
+	output         vdp1vram_busy,
 
 	input  [18: 1] vdp1fb_addr,
-	output logic [15: 0] vdp1fb_dout,
+	output [15: 0] vdp1fb_dout,
 	input  [15: 0] vdp1fb_din,
 	input          vdp1fb_rd,
 	input  [ 1: 0] vdp1fb_wr,
-	output logic         vdp1fb_busy,
+	output         vdp1fb_busy,
 
 `ifndef STV_BUILD
 	input  [13: 1] cdbuf_addr,
-	output logic [15: 0] cdbuf_dout,
+	output [15: 0] cdbuf_dout,
 	input          cdbuf_rd,
-	output logic         cdbuf_busy,
+	output         cdbuf_busy,
 `endif
 
 	input  [25: 1] cart_addr,
-	output logic [15: 0] cart_dout,
+	output [15: 0] cart_dout,
 	input  [15: 0] cart_din,
 	input          cart_rd,
 	input  [ 1: 0] cart_wr,
-	output logic         cart_busy,
+	output         cart_busy,
 
 `ifdef STV_BUILD
 	input  [ 6: 1] eeprom_addr,
-	output logic [15: 0] eeprom_dout,
+	output [15: 0] eeprom_dout,
 	input          eeprom_rd,
-	output logic         eeprom_busy,
+	output         eeprom_busy,
 
 	input  [24: 1] rax_addr,
-	output logic [15: 0] rax_dout,
+	output [15: 0] rax_dout,
 	input  [15: 0] rax_din,
 	input          rax_rd,
 	input  [ 1: 0] rax_wr,
-	output logic         rax_busy,
+	output         rax_busy,
 `endif
 
 	input  [26: 1] bios_addr,
 	input  [15: 0] bios_din,
 	input  [ 1: 0] bios_wr,
-	output logic         bios_busy,
+	output         bios_busy,
 
 	input  [20: 1] bsram_addr,
-	output logic [15: 0] bsram_dout,
+	output [15: 0] bsram_dout,
 	input  [15: 0] bsram_din,
 	input          bsram_rd,
 	input  [ 1: 0] bsram_wr,
-	output logic         bsram_busy
+	output         bsram_busy
 );
 
 reg  [ 26:  1] ram_address;
@@ -237,9 +236,9 @@ always @(posedge clk) begin
 end
 wire           rst_pulse = (rst && !old_rst);
 
-logic           ramh_fifo_wrreq,ramh_fifo_rdreq;
-logic           vdp1vram_fifo_wrreq,vdp1vram_fifo_rdreq;
-logic           vdp1fb_fifo_wrreq,vdp1fb_fifo_rdreq;
+wire           ramh_fifo_wrreq,ramh_fifo_rdreq;
+wire           vdp1vram_fifo_wrreq,vdp1vram_fifo_rdreq;
+wire           vdp1fb_fifo_wrreq,vdp1fb_fifo_rdreq;
 always_comb begin
 	ramh_fifo_wrreq = (|ramh_wr && !ramh_wr_old);
 	ramh_fifo_rdreq = (state == 3'h1 && !DDRAM_BUSY && ram_chan == 4'd0);
@@ -1102,7 +1101,7 @@ module ddr_cache_ram2 #(parameter wa = 2) (
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = wa,
 		altsyncram_component.widthad_b = wa,
@@ -1169,7 +1168,7 @@ module ddr_ram #(parameter wa = 10) (
 		altsyncram_component.outdata_aclr_b = "NONE",
 		altsyncram_component.outdata_reg_b = "UNREGISTERED",
 		altsyncram_component.power_up_uninitialized = "FALSE",
-		altsyncram_component.ram_block_type = "M20K",
+		altsyncram_component.ram_block_type = "M10K",
 		altsyncram_component.read_during_write_mode_mixed_ports = "DONT_CARE",
 		altsyncram_component.widthad_a = wa,
 		altsyncram_component.widthad_b = wa,

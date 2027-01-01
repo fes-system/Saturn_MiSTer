@@ -1,7 +1,0 @@
-# FES: rising-edge DQ handoff at READ + 5.0. The next controller tick
-# joins the burst using its delayed command in state[6].
-version = 1
-cas_latency = 3
-controller_clock = 1
-capture_clock = 2
-read_clock = 5.0

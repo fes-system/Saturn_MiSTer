@@ -1,13 +1,11 @@
 module sdram1
 (
-	// FES: PLL output 2 samples DQ in the input cells.
-	input capture_clock,
-	inout wire [15:0] SDRAM_DQ,   // 16 bit bidirectional data bus
+	inout  reg [15:0] SDRAM_DQ,   // 16 bit bidirectional data bus
 	output reg [12:0] SDRAM_A,    // 13 bit multiplexed address bus
 	output reg        SDRAM_DQML, // byte mask
 	output reg        SDRAM_DQMH, // byte mask
 	output reg  [1:0] SDRAM_BA,   // two banks
-	output reg        SDRAM_nCS,  // a single chip select
+	output            SDRAM_nCS,  // a single chip select
 	output reg        SDRAM_nWE,  // write enable
 	output reg        SDRAM_nRAS, // row address select
 	output reg        SDRAM_nCAS, // columns address select
@@ -82,10 +80,9 @@ module sdram1
 	reg [1:0] mode;
 	reg       init_chip = 0;
 	reg       init_done = 0;
-	// FES: preserve power-up state across clocks in Quartus Pro.
-	reg [4:0] reset = 5'h1f;
-	reg init_old = 0;
 	always @(posedge clk) begin
+		reg [4:0] reset = 5'h1f;
+		reg init_old = 0;
 		
 		if(mode != MODE_NORMAL || init_state != STATE_IDLE || reset) begin
 			init_state <= init_state + 1'd1;
@@ -131,7 +128,7 @@ module sdram1
 		bit [ 1:0] BE;		//write byte enable
 		bit        RFS;	//refresh	
 	} state_t;
-	state_t state[7];
+	state_t state[6];
 	reg [ 3: 0] st_num;
 	
 	reg [16: 1] raddr01[2];
@@ -327,7 +324,6 @@ module sdram1
 		state[3] <= state[2];
 		state[4] <= state[3];
 		state[5] <= state[4];
-		state[6] <= state[5]; // FES: keep the tag through the rising handoff.
 	end
 	
 	wire [ 1:0] ctrl_cmd   = state[0].CMD;
@@ -342,29 +338,23 @@ module sdram1
 	wire        ctrl_chip  = state[0].CHIP;
 	
 	wire       data_read = state[4].RD;
-	wire       out_read  = state[6].RD;
-	wire [1:0] out_bank  = state[6].BANK;
-	wire       out_half  = state[6].HALF;
-	wire       out_word  = state[6].WORD;
+	wire       out_read  = state[5].RD;
+	wire [1:0] out_bank  = state[5].BANK;
+	wire       out_half  = state[5].HALF;
+	wire       out_word  = state[5].WORD;
 	
 	reg [31:0] dout[4];
 	reg [15:0] dout2;
-    // FES: the input cell hands off at READ + 5.0. Use the next tag
-    // in state[6] for the pair on the next controller tick. The first
-    // beat stays in the history register until the next complete word.
-    wire [15:0] rbuf0;
-    fes_sdram_capture #(.FALLING(0)) capture (
-        .capture_clock(capture_clock), .clock(clk),
-        .SDRAM_DQ(SDRAM_DQ), .data(rbuf0)
-    );
-    reg [15:0] rbuf1;
-    always @(posedge clk) begin
-        rbuf1 <= rbuf0;
-        if (out_read && !out_bank[1] && out_word)
-            dout[{out_bank[0],out_half}] <= {rbuf1,rbuf0};
-        if (out_read && out_bank[1]) dout2 <= rbuf0;
-    end
+	always @(posedge clk) begin
+		reg [15:0] rbuf0,rbuf1;
+		
+		rbuf1 <= rbuf0; 
+		rbuf0 <= SDRAM_DQ;
 
+		if (out_read && !out_bank[1] && out_word) dout[{out_bank[0],out_half}] <= {rbuf1,rbuf0};
+		if (out_read &&  out_bank[1]) dout2 <= rbuf0;
+	end
+		
 	assign {dout_a0,dout_a1,dout_b0,dout_b1} = {dout[0],dout[1],dout[2],dout[3]};
 	assign ch2dout = dout2;
 	
@@ -385,10 +375,6 @@ module sdram1
 	wire  [1:0] dqm = ~ctrl_be;
 	wire        ra10 = ctrl_word;
 	wire        wa10 = ctrl_word;
-    // FES: only a net can drive a bidirectional pin in Quartus Pro.
-    reg [15:0] dq_d;
-    reg dq_oe = 0;
-    assign SDRAM_DQ = dq_oe ? dq_d : 16'hzzzz;
 	always @(posedge clk) begin
 		if (ctrl_cmd == CTRL_RAS || ctrl_cmd == CTRL_CAS) SDRAM_BA <= (mode == MODE_NORMAL) ? ctrl_bank : 2'b00;
 
@@ -405,9 +391,9 @@ module sdram1
 										   default: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE, SDRAM_nCS} <= {CMD_NOP,1'b1};
 		endcase
 		
-		dq_oe <= 0;
+		SDRAM_DQ <= 'Z;
 		casex({init_done,ctrl_rfs,we,mode,ctrl_cmd})
-			{3'b101, MODE_NORMAL, CTRL_CAS}: begin dq_oe <= 1; dq_d <= d; dbg_sdram_d <= d; end
+			{3'b101, MODE_NORMAL, CTRL_CAS}: begin SDRAM_DQ <= d; dbg_sdram_d <= d; end
 										   default: ;
 		endcase
 

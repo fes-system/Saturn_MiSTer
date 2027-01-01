@@ -1,9 +1,0 @@
-# FES: arcade DSP, cartridge and I/O hardware for STV projects only.
-set_global_assignment -name QIP_FILE [file join $::quartus(qip_path) ../rtl/ADSP_21xx/ADSP_2181.qip]
-set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) ../rtl/ADSP_21XX_mem.sv]
-set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) ../rtl/Saturn/STV/5838.sv ]
-set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) ../rtl/Saturn/STV/5881.sv ]
-set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) ../rtl/Saturn/STV/RAX.sv ]
-set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) ../rtl/Saturn/STV/STV_CART.sv ]
-set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) ../rtl/Saturn/STV/STVIO.sv ]
-set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) ../rtl/Saturn/STV/93C45.sv ]

@@ -1,13 +1,12 @@
-// FES: declare procedural outputs as variables for Quartus Pro.
 module HPS2PAD (
 	input              CLK,
 	input              RST_N,
 	input              SMPC_CE,
 	
-	output logic     [ 6: 0] PDR1I,
+	output     [ 6: 0] PDR1I,
 	input      [ 6: 0] PDR1O,
 	input      [ 6: 0] DDR1,
-	output logic     [ 6: 0] PDR2I,
+	output     [ 6: 0] PDR2I,
 	input      [ 6: 0] PDR2O,
 	input      [ 6: 0] DDR2,
 	
